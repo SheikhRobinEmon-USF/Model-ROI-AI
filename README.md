@@ -20,6 +20,10 @@ interface, not measured model results.
 - **Matched benchmarks.** Run up to five models on identical cases: six analytical challenges in
   math, coding and operations, or 50 draft graded cases. Executable checks compare exact expected
   values and JSON structure, separately from the judge's qualitative grade.
+- **A frozen Hospital Ops model-choice benchmark.** Thirty fixed fact packets exported from a pinned
+  [Hospital Ops Copilot](https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot) commit compare
+  two local models on identical inputs, with deterministic grading and no judge model. Every
+  difference traces back to named cases, and the suite refuses to run if anything in it changed.
 - **Threshold-first ranking.** A model must clear minimum task success, schema compliance and an
   optional p95 latency limit before it is ranked. Eligible models get a weighted score from task
   success, speed, provider fees and request reliability.
@@ -126,6 +130,57 @@ The new model is selected for the next comparison automatically. Uploading needs
 about twice the file size until Ollama has copied the file. Weights trained with PyTorch, MLX or
 Transformers must be converted to GGUF first; see [docs/setup.md](docs/setup.md#import-your-own-model).
 
+## Hospital Ops model-choice benchmark
+
+![Frozen suite setup](docs/images/web_frozen_suite.png)
+
+A repeatable way to choose the local model behind Hospital Ops Copilot: both candidates answer the
+same 30 questions about fact packets produced by the Hospital Ops analytics engine, and every answer
+is checked exactly against the engine's own figures.
+
+**How the evidence is connected**
+
+```
+Hospital Ops commit 9f455a7  ──►  data/processed/hospital_kpis.parquet (SHA-256 90ac9140…)
+        │  scripts/export_hospital_ops_snapshot.py (run in Hospital Ops' environment)
+        ▼
+datasets/hospital_ops/v1/source_snapshot.json   engine outputs for 31 public CMS hospitals
+        │  scripts/build_hospital_ops_suite.py (ModelROI only)
+        ▼
+cases.jsonl (SHA-256 caac7faf…)  +  manifest.json   30 cases, fixed order, versions and limits
+        │  Benchmark ▸ Hospital Ops (frozen, 30 cases)
+        ▼
+saved run: 60 outcomes, model digests, settings, machine, Ollama version, decision
+```
+
+**Run it**
+
+1. Pull the two suggested candidates (any two installed local models work):
+
+   ```bash
+   ollama pull qwen3:4b && ollama pull gemma4:e4b
+   ```
+
+2. Start the studio (`python3 scripts/start_local.py`), open **Benchmark** and choose
+   **Hospital Ops (frozen, 30 cases)**. Case count and category lock, hosted models switch off, and
+   the **Frozen suite** panel confirms the integrity check passed.
+3. Select exactly two models and choose **Run benchmark**. Expect roughly 60 generations; on a
+   laptop this takes minutes, not seconds.
+4. In **Results**, read the decision first. It says **Inconclusive** unless the paired exact test on
+   the cases where the models disagreed finds a difference, and even then it applies to these 30
+   development cases only.
+5. Trace any difference: **Passed by task type** shows which slice it came from, and **Paired
+   comparisons** lists every case the models disagreed on. Click a case ID to see its fact packet,
+   expected answer and both models' raw output with the reason for each miss (wrong value, invalid
+   JSON, truncated, timed out, inference error).
+6. **Export JSON** saves the full report; **History** reopens it later. A rerun uses the same dataset
+   hash and the same 30-case denominator.
+
+The three slices are 10 value and unit checks, 10 peer and trend interpretations, and 10 missing-data
+or out-of-scope questions. Details, rebuild steps and limits are in
+[docs/hospital_ops_benchmark.md](docs/hospital_ops_benchmark.md). The independent release holdout is
+a separate gate and is still open; see [evals/holdout](evals/holdout/README.md).
+
 ## Screens
 
 | Benchmark results | Benchmark setup |
@@ -141,7 +196,8 @@ The studio is a development preview.
 | | |
 |---|---|
 | Benchmark cases | 50 draft synthetic cases in [`datasets/v1`](datasets/v1/draft_cases.jsonl), plus 6 analytical challenges |
-| Holdout | None evaluated yet ([holdout gate](evals/holdout/README.md)) |
+| Hospital Ops suite | 30 frozen engine-derived development cases in [`datasets/hospital_ops/v1`](datasets/hospital_ops/v1/manifest.json) |
+| Holdout | Gate open: no independent cases or results yet ([holdout gate](evals/holdout/README.md)) |
 | Saved runs | SQLite under `~/.modelroi/runs`, including submitted excerpts |
 | Hosting | Local only; public hosting is deferred |
 
@@ -168,14 +224,14 @@ src/modelroi/
   providers/   Ollama client, hosted provider routes, user-added models
   graders/     exact-match checks and judge-model quality grading
   execution/   benchmark runner, run-scoped progress events, budget ledger
-  datasets/    case validation, analytical challenges, document excerpts
+  datasets/    case validation, analytical challenges, Hospital Ops suite, holdout gate
   storage/     SQLite run history and DuckDB benchmark analytics
   ui/          Streamlit preview and shared comparison logic
-datasets/      draft benchmark cases
-evals/         holdout gate
-scripts/       local launcher and tester pilot
+datasets/      draft cases and the frozen Hospital Ops suite (snapshot, cases, manifest)
+evals/         release holdout gate (open)
+scripts/       local launcher, tester pilot, Hospital Ops export and suite builder
 tests/         unit and integration tests (no network, no models)
-docs/          architecture, methodology, setup, decisions, screenshots
+docs/          architecture, methodology, setup, decisions, advisory notes, screenshots
 ```
 
 ## Development
@@ -197,8 +253,17 @@ without Node.js. `make check-web` runs the browser checks at desktop and phone w
 `make screenshots` regenerates the images in `docs/images`; both need `make api-local` running in
 another terminal.
 
-CI runs the Python tests, rebuilds the studio bundle and fails if it differs from the committed
-one, then runs the browser checks.
+To confirm the frozen Hospital Ops suite still matches its snapshot and pinned hash:
+
+```bash
+make suite-check
+```
+
+Rebuilding the suite from a newer Hospital Ops commit is a deliberate, versioned change; follow
+[docs/hospital_ops_benchmark.md](docs/hospital_ops_benchmark.md#rebuilding-the-suite).
+
+CI runs the Python tests and the suite check, rebuilds the studio bundle and fails if it differs
+from the committed one, then runs the browser checks.
 
 ## Disclaimer
 

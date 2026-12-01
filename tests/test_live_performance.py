@@ -28,7 +28,7 @@ def test_answers_precede_grading_and_only_identical_verdicts_reused(tmp_path,mon
 
 def test_inventory_fetched_once_but_every_case_runs():
     tags={'models':[{'name':'qwen3:4b','digest':'abc'}]}
-    def fake(path,body=None):
+    def fake(path,body=None,timeout=None):
         return tags if path.endswith('tags') else {'done':True,'message':{'content':'answer'}}
     with run_scope(), patch('modelroi.providers.local.request',side_effect=fake) as requests:
         for _ in range(50):

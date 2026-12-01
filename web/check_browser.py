@@ -176,6 +176,59 @@ with sync_playwright() as pw:
     assert run_button.is_disabled()
     p.get_by_label('Minimum task success (%)').fill('80')
     assert run_button.is_enabled()
+    # Frozen Hospital Ops suite: locked scope, local models only, no judge, decision and disagreements.
+    p.route('**/studio/suites/hospital_ops_model_choice',lambda r:r.fulfill(json=dict(ok=True,suite='hospital_ops_model_choice',
+        title='Hospital Ops model choice',case_count=30,evidence_label='Hospital Ops engine-derived development evidence',
+        task_slices={'Missing data and scope':10,'Peer and trend interpretation':10,'Value and unit checks':10},dataset_sha256='c'*64,
+        frozen_on='2026-11-30',source_repository='https://github.com/example/hospital-ops',source_commit='9'*40,data_sha256='d'*64,
+        grader=dict(name='json_exact',version='json-exact-v2',judge=None),default_models=['qwen3:4b','gemma4:e4b'],
+        options=dict(temperature=0,seed=7,num_ctx=8192,num_predict=512),holdout_status='open',limits=['Development evidence only.'])))
+    def row(i,passed,reason):
+        return dict(case_id=f'hoc-value-0{i}',task_type='hospital_ops_value_unit',input='Question: What was alos?',expected={'value':4.0},
+                    passed=passed,reason=reason,output='{}' if passed else '',status='completed',latency_ms=900)
+    def suite_run(model,results):
+        n=len(results);ok=sum(r['passed'] for r in results)
+        return dict(model_id=model,successful_cases=ok,attempted_cases=n,success_rate=ok/n,wilson_95=[0.2,0.9],p50_ms=900,p95_ms=1200,
+                    judge_mean=None,judge_count=0,quality_dimensions={},results=results,slices={'hospital_ops_value_unit':dict(passed=ok,attempted=n)},
+                    metrics=dict(schema_rate=1,error_rate=0,provider_cost_per_success=0,field_micro_f1=0.9))
+    frozen=dict(run_id='frozen-1',started_at='2026-11-30T00:00:00Z',model_id='qwen3:4b / gemma4:e4b',evidence_type='frozen_local_benchmark',
+        runs=[suite_run('qwen3:4b',[row(1,True,'exact_match'),row(2,True,'exact_match')]),suite_run('gemma4:e4b',[row(1,False,'timeout'),row(2,True,'exact_match')])],
+        pairs=[dict(first='qwen3:4b',second='gemma4:e4b',first_only=1,second_only=0,p=1,holm_p=1,disagreements=[dict(case_id='hoc-value-01',
+            task_type='hospital_ops_value_unit',first=dict(passed=True,reason='exact_match'),second=dict(passed=False,reason='timeout'))])],
+        decision=dict(status='inconclusive',preferred=None,p=1,statement='Inconclusive. They disagreed on 1 case.'),
+        suite=dict(name='hospital_ops_model_choice',title='Hospital Ops model choice',evidence_label='Hospital Ops engine-derived development evidence',
+            dataset_version='hospital-ops-v1',dataset_sha256='c'*64,case_count=30,case_ids=[],frozen_on='2026-11-30',
+            source=dict(repository='https://github.com/example/hospital-ops',commit='9'*40,data_sha256='d'*64),grader=dict(name='json_exact',version='json-exact-v2'),
+            prompt=dict(system_sha256='e'*64,output_schema_sha256='f'*64),options=dict(temperature=0,seed=7),release_holdout=False,holdout_gate='open',limits=[]),
+        run_config=dict(models=[],ollama_version='0.40.16',machine=dict(architecture='arm64')),
+        comparison_summary=dict(model='computed from the results (no judge model)',text='Inconclusive.'))
+    sent=[]
+    def benchmark(route):
+        sent.append(route.request.post_data_json)
+        route.fulfill(content_type='application/x-ndjson',body=json.dumps(dict(event='complete',report=frozen))+'\n')
+    p.route('**/studio/live/benchmark',benchmark)
+    p.get_by_label('Evaluation set').select_option('hospital_ops_model_choice')
+    p.get_by_text('Integrity verified').wait_for()
+    assert p.get_by_label('Task category').is_disabled() and p.get_by_label('Cases per model').is_disabled()
+    assert p.get_by_role('button',name='Hosted').is_disabled()
+    expect(p.get_by_role('checkbox',name='Qwen3 4B')).to_be_checked()
+    expect(p.get_by_role('checkbox',name='Gemma 4 E4B')).to_be_checked()
+    p.get_by_role('checkbox',name='Gemma 4 E4B').uncheck()
+    expect(p.get_by_role('status').filter(has_text='Select exactly two local models')).to_be_visible()
+    assert run_button.is_disabled()
+    p.get_by_role('checkbox',name='Gemma 4 E4B').check()
+    run_button.click()
+    region=p.get_by_role('region',name='Model choice')
+    expect(region).to_contain_text('Inconclusive: no model choice supported')
+    assert sent[0]['suite']=='hospital_ops_model_choice' and sent[0]['count']==30 and sent[0]['category']=='all' and sent[0]['hosted_judge'] is False
+    assert sorted(sent[0]['models'])==['gemma4:e4b','qwen3:4b']
+    assert p.get_by_label('Comparison summary').count()==0
+    p.get_by_text('Paired comparisons').click()
+    table=p.get_by_role('table')
+    expect(table).to_contain_text('Miss · Timed out')
+    p.get_by_role('button',name='hoc-value-01').click()
+    expect(p.locator('#inspect')).to_have_value('0')
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     print('Regressions verified')
     p.close()

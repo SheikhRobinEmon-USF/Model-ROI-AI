@@ -27,6 +27,9 @@ from modelroi.datasets.validate import validate_jsonl
 from modelroi.execution.local_run import run
 from modelroi.providers.local import delete, generate, installed_match, ollama_error, push_blob, request, stream
 from modelroi.storage.history import directory
+from modelroi.datasets import hospital_ops
+from modelroi.execution.environment import machine, ollama_version
+from datetime import datetime, timezone
 import hashlib
 import shutil
 from modelroi.storage.history import benchmark_analytics, delete_chat, load, list_runs, save
@@ -87,7 +90,7 @@ class Question(Settings):
 
 class Benchmark(Settings):
     gates: Gates = Field(default_factory=Gates)
-    suite: Literal["analytical","standard"]
+    suite: Literal["analytical","standard","hospital_ops_model_choice"]
     count: int = Field(ge=1,le=50)
     category: str = "all"
 
@@ -101,6 +104,7 @@ def models():
         {"id": tag, "name": route.label, "provider": route.provider, "installed": hosted.configured(route),
          "judge_ready": hosted.configured(hosted.JUDGE_ROUTE)} for tag, route in hosted.ROUTES.items()] + custom.inventory(tags, MODELS)
 
+SUITE_TIMEOUT_SECONDS = 300
 OLLAMA_DOWN = "Ollama is not responding. Open the Ollama app, then try again."
 GGUF_HELP = ("That file is not a GGUF model. Export or convert your weights to GGUF first, "
              "for example with llama.cpp's convert_hf_to_gguf.py.")
@@ -310,9 +314,151 @@ def prompt(body: Question):
         save(result)
         return result
 
+def add_slices(result):
+    """Pass counts per task type, so a difference can be traced to the kind of case behind it."""
+    for model_run in result.get("runs", [result]):
+        slices = {}
+        for row in model_run["results"]:
+            item = slices.setdefault(row["task_type"], {"passed": 0, "attempted": 0})
+            item["attempted"] += 1
+            item["passed"] += bool(row["passed"])
+        model_run["slices"] = slices
+
+
+def paired(runs):
+    """Exact paired tests between every two runs, Holm-adjusted, with the cases where they disagreed."""
+    pairs = []
+    for first, second in combinations(runs, 2):
+        disagreements = [{"case_id": a["case_id"], "task_type": a["task_type"],
+                          "first": {"passed": a["passed"], "reason": a.get("reason")},
+                          "second": {"passed": b["passed"], "reason": b.get("reason")}}
+                         for a, b in zip(first["results"], second["results"], strict=True) if a["passed"] != b["passed"]]
+        left = sum(d["first"]["passed"] for d in disagreements)
+        right = len(disagreements) - left
+        pairs.append({"first": first["model_id"], "second": second["model_id"], "first_only": left,
+                      "second_only": right, "p": paired_exact(left, right), "disagreements": disagreements})
+    adjusted = 0
+    for i, pair in enumerate(sorted(pairs, key=lambda pair: pair["p"])):
+        adjusted = max(adjusted, min(1, (len(pairs) - i) * pair["p"]))
+        pair["holm_p"] = adjusted
+    return pairs
+
+
+def display_name(model_id):
+    """The tag a person installed, without the studio's prefixes: qwen3:4b, my-model."""
+    return custom.tag_for(model_id).removeprefix(custom.NAMESPACE).removesuffix(":latest")
+
+
+def decide(runs, pair):
+    """A model choice only when the paired evidence supports one; otherwise say it is inconclusive."""
+    a, b = ({**run, "model_id": display_name(run["model_id"])} for run in runs)
+    n = a["attempted_cases"]
+    failed = sum(r["status"] == "failed" or r.get("reason") == "output_truncated" for run in runs for r in run["results"])
+    note = (f" Counts include {failed} attempts that produced no usable answer (timeout, error or truncation), "
+            "scored as misses." if failed else "")
+    scope = (f" This applies to these {n} development cases only, is not independent ground truth and claims no "
+             "overall superiority; the release holdout is still open.")
+    if pair["holm_p"] < 0.05 and a["successful_cases"] != b["successful_cases"]:
+        lead, trail = (a, b) if a["successful_cases"] > b["successful_cases"] else (b, a)
+        preferred = next(run["model_id"] for run in runs if display_name(run["model_id"]) == lead["model_id"])
+        return {"status": "difference_detected", "preferred": preferred, "p": pair["p"],
+                "statement": (f"{lead['model_id']} passed {lead['successful_cases']} of {n} cases and "
+                              f"{trail['model_id']} passed {trail['successful_cases']}. The paired exact test on the "
+                              f"{len(pair['disagreements'])} cases where they disagreed found a difference "
+                              f"(p = {pair['p']:.3f}).") + scope + note}
+    return {"status": "inconclusive", "preferred": None, "p": pair["p"],
+            "statement": (f"Inconclusive. {a['model_id']} passed {a['successful_cases']} of {n} cases and "
+                          f"{b['model_id']} passed {b['successful_cases']}. They disagreed on "
+                          f"{len(pair['disagreements'])} cases, which does not support choosing a model "
+                          f"(paired exact p = {pair['p']:.3f}).") + scope + note}
+
+
+def frozen_benchmark(body):
+    """Run the frozen Hospital Ops suite: two local models, identical inputs, deterministic grading, no judge."""
+    if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
+        raise HTTPException(422, "The Hospital Ops suite runs on local models only. Hosted responders and hosted grading are not allowed.")
+    if len(body.models) != 2:
+        raise HTTPException(422, "Select exactly two local models to compare on the Hospital Ops suite.")
+    if body.count != hospital_ops.CASE_COUNT or body.category != "all":
+        raise HTTPException(422, f"The Hospital Ops suite is locked to all {hospital_ops.CASE_COUNT} cases. "
+                                 "Case count and category cannot change it.")
+    try:
+        cases, manifest = hospital_ops.load_suite()
+    except hospital_ops.SuiteIntegrityError as exc:
+        raise HTTPException(409, f"The frozen suite failed its integrity check, so nothing ran. {exc}") from exc
+    installed = installed_tags()
+    models = []
+    for model in body.models:
+        entry = installed_match(custom.tag_for(model), installed)
+        if entry is None:
+            tag = custom.tag_for(model)
+            raise HTTPException(422, f"{tag} is not installed. In Terminal run: ollama pull {tag}")
+        details = entry.get("details") or {}
+        models.append({"id": model, "tag": entry.get("name") or entry.get("model"), "digest": entry.get("digest"),
+                       "family": details.get("family"), "parameters": details.get("parameter_size"),
+                       "quantization": details.get("quantization_level")})
+    options = {"system": hospital_ops.SYSTEM_PROMPT, "response_format": hospital_ops.OUTPUT_SCHEMA,
+               "options": hospital_ops.OPTIONS, "timeout": SUITE_TIMEOUT_SECONDS}
+    emit("status", phase="prepare", message=f"Verified the frozen suite · {len(cases)} cases · SHA-256 {manifest['dataset_sha256'][:12]}")
+    environment = {"machine": machine(), "ollama_version": ollama_version()}
+    started = datetime.now(timezone.utc).isoformat()
+    result = compare(cases, body.models, generate_options=options, response_schema=hospital_ops.OUTPUT_SCHEMA,
+                     progress=lambda fraction, model: emit("status", phase="generate",
+                                                           message=f"Evaluating {model} · {fraction:.0%} of generations complete"))
+    for model_run in result["runs"]:
+        model_run.update(judge_mean=None, judge_count=0, quality_dimensions={})
+    add_slices(result)
+    result["pairs"] = paired(result["runs"])
+    result["decision"] = decide(result["runs"], result["pairs"][0])
+    try:
+        from modelroi.datasets.holdout import load_holdout
+        gate = load_holdout(hospital_ops.HOLDOUT_MANIFEST)["gate"]
+    except ValueError:
+        gate = "open"
+    result.update(
+        evidence_type="frozen_local_benchmark",
+        suite={"name": hospital_ops.SUITE, "title": hospital_ops.TITLE, "evidence_label": manifest["evidence_label"],
+               "dataset_version": manifest["dataset_version"], "dataset_sha256": manifest["dataset_sha256"],
+               "case_count": manifest["case_count"], "case_ids": manifest["case_ids"], "frozen_on": manifest["frozen_on"],
+               "source": {"repository": manifest["source"]["repository"], "commit": manifest["source"]["commit"],
+                          "data_sha256": manifest["source"]["data_artifact"]["sha256"]},
+               "grader": manifest["grader"], "prompt": manifest["prompt"],
+               "options": {**hospital_ops.OPTIONS, "timeout_seconds": SUITE_TIMEOUT_SECONDS},
+               "release_holdout": False, "holdout_gate": gate, "limits": manifest["limits"]},
+        run_config={"models": models, "started_at": started, "finished_at": datetime.now(timezone.utc).isoformat(),
+                    **environment},
+        costs={"provider_fees_usd": 0, "total_compute_cost": "not measured"},
+        comparison_summary={"model": "computed from the results (no judge model)", "text": result_text(result)},
+    )
+    emit("status", phase="save", message="Saving all outcomes to local history")
+    save(result)
+    return result
+
+
+def result_text(result):
+    slices = []
+    for key, label in hospital_ops.SLICES.items():
+        parts = [f"{display_name(run['model_id'])} {run['slices'].get(key, {}).get('passed', 0)}/{run['slices'].get(key, {}).get('attempted', 0)}"
+                 for run in result["runs"]]
+        slices.append(f"{label}: " + ", ".join(parts))
+    return result["decision"]["statement"] + " By slice: " + "; ".join(slices) + "."
+
+
+@router.get("/suites/hospital_ops_model_choice")
+def frozen_suite():
+    """The frozen suite's identity, and whether it currently passes its integrity check."""
+    try:
+        _, manifest = hospital_ops.load_suite()
+    except hospital_ops.SuiteIntegrityError as exc:
+        return {"suite": hospital_ops.SUITE, "title": hospital_ops.TITLE, "ok": False, "error": str(exc)}
+    return {**hospital_ops.summary(manifest), "ok": True}
+
+
 @router.post("/benchmark")
 def benchmark(body: Benchmark):
     with exclusive():
+        if body.suite == hospital_ops.SUITE:
+            return frozen_benchmark(body)
         emit("status", phase="prepare", message="Selecting matched benchmark cases")
         cases=analytical_cases() if body.suite=="analytical" else validate_jsonl((Path(__file__).resolve().parents[3]/"datasets/v1/draft_cases.jsonl").read_bytes())
         if body.category != "all":
@@ -361,20 +507,9 @@ def benchmark(body: Benchmark):
                         dimension_values.setdefault(key, []).append(value)
             model_run["quality_dimensions"] = {key: {"mean": sum(values)/len(values), "count": len(values)}
                                                for key, values in dimension_values.items()}
+        add_slices(result)
         if "runs" in result:
-            pairs=[]
-            for first, second in combinations(result["runs"],2):
-                matched=zip(first["results"],second["results"],strict=True)
-                counts=[(a["passed"],b["passed"]) for a,b in matched]
-                left=counts.count((True,False))
-                right=counts.count((False,True))
-                pairs.append({"first":first["model_id"],"second":second["model_id"],
-                              "first_only":left,"second_only":right,"p":paired_exact(left,right)})
-            adjusted=0
-            for i,pair in enumerate(sorted(pairs,key=lambda pair:pair["p"])):
-                adjusted=max(adjusted,min(1,(len(pairs)-i)*pair["p"]))
-                pair["holm_p"]=adjusted
-            result["pairs"]=pairs
+            result["pairs"]=paired(result["runs"])
             result["ranking"]=rank_runs(result["runs"], body.gates)
         emit("status", phase="save", message="Saving results to local history")
         save(result)
@@ -434,6 +569,10 @@ def saved(run_id: UUID):
 def summarize(run_id: UUID):
     with exclusive():
         report = saved(run_id)
+        if "comparison_summary" not in report and report.get("suite", {}).get("name") == hospital_ops.SUITE:
+            # Frozen-suite reports never call a judge model, even when an older report lacks its summary.
+            report["comparison_summary"] = {"model": "computed from the results (no judge model)", "text": result_text(report)}
+            save(report)
         if "comparison_summary" not in report:
             try:
                 report["comparison_summary"] = comparison_summary(report)

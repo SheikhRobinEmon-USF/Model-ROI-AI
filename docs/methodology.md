@@ -71,6 +71,20 @@ transactions. History lists read indexed summaries without loading full answers.
 latency across saved runs. See
 [migration and backup instructions](setup.md#local-storage-and-migration).
 
+## Frozen Hospital Ops suite
+
+The Hospital Ops model-choice suite uses different rules from the other benchmarks:
+
+- No judge model. Answers are graded only by exact comparison with the engine-derived expected
+  object (`json-exact-v2`); numbers compare by value, and a per-field F1 is reported beside the pass count.
+- No weighted ranking. Instead, a decision is **Inconclusive** unless the exact paired test on the
+  disagreeing cases gives p < 0.05 and the pass counts differ.
+- Exactly two local models, all 30 cases, identical prompts, options and output schema.
+- Timeouts, inference errors, invalid JSON and truncated output are misses with the reason kept.
+- Results include passes per task slice and the list of cases where the models disagreed.
+
+See [hospital_ops_benchmark.md](hospital_ops_benchmark.md) for the cases, provenance and limits.
+
 ## Limits
 
 - These are exploratory relative scores on draft cases. Human-reviewed references, repeated trials

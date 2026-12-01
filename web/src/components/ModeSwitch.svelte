@@ -1,14 +1,16 @@
 <script lang="ts">
   import { Cloud, Cpu, PackagePlus } from '@lucide/svelte'
   import { studio } from '../lib/studio.svelte'
-  let { compact = false }: { compact?: boolean } = $props()
+  /** localOnly locks the switch to Local, for suites that must not leave this machine. */
+  let { compact = false, localOnly = false }: { compact?: boolean; localOnly?: boolean } = $props()
 </script>
 
 <div class="inline-flex rounded-xl border border-line bg-sunken p-0.5" role="group" aria-label="Inference location">
   {#each ['local', 'hosted'] as const as value}
     <button
       class="inline-flex h-8 items-center gap-1.5 rounded-[0.6rem] px-3 text-[13px] font-medium text-muted transition-colors aria-pressed:bg-raised aria-pressed:text-text aria-pressed:shadow-card disabled:opacity-50"
-      disabled={!!studio.busy} aria-pressed={studio.mode === value} onclick={() => studio.switchMode(value)}>
+      disabled={!!studio.busy || (localOnly && value === 'hosted')} title={localOnly && value === 'hosted' ? 'This suite runs on local models only' : undefined}
+      aria-pressed={studio.mode === value} onclick={() => studio.switchMode(value)}>
       {#if value === 'local'}<Cpu size={14} aria-hidden="true" />Local{:else}<Cloud size={14} aria-hidden="true" />Hosted{/if}
     </button>
   {/each}

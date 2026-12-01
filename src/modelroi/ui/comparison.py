@@ -22,7 +22,7 @@ def mix_workloads(cases):
     return [case for batch in zip_longest(*groups.values()) for case in batch if case is not None]
 
 
-def compare(cases, models, progress=None, generate_fn=None):
+def compare(cases, models, progress=None, generate_fn=None, generate_options=None, response_schema=None):
     if len(set(models)) != len(models) or not 2 <= len(models) <= 5 or not cases:
         raise ValueError("Select two different models and at least one case.")
     runs = []
@@ -32,7 +32,8 @@ def compare(cases, models, progress=None, generate_fn=None):
         def update(done, total):
             if progress:
                 progress((index * total + done) / (len(models) * total), ALL_MODELS.get(model, tag_for(model)))
-        runs.append(run(cases, model=model, progress=update, generate_fn=generate_fn))
+        runs.append(run(cases, model=model, progress=update, generate_fn=generate_fn,
+                        generate_options=generate_options, response_schema=response_schema))
     return {"run_id": str(uuid4()), "started_at": runs[0]["started_at"],
             "model_id": " / ".join(ALL_MODELS.get(m, tag_for(m)) for m in models),
             "evidence_type": "matched_local_comparison", "runs": runs}

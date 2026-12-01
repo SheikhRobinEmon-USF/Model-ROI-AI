@@ -1,0 +1,5313 @@
+{
+ "cases": [
+  {
+   "case_id": "hoc-value-01",
+   "facts": {
+    "hospital": {
+     "beds": 163,
+     "ccn": "110230",
+     "city": "Johns Creek",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "EMORY JOHNS CREEK HOSPITAL",
+     "state": "GA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "percent",
+      "value": 7.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "percent",
+      "value": 21.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "USD",
+      "value": 13794
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "USD",
+      "value": 14955
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "percent",
+      "value": 83.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "days",
+      "value": 41.5
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "ratio",
+      "value": 18.22
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "ratio",
+      "value": 0.27
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475",
+      "unit": "ratio",
+      "value": 3.77
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "percent",
+      "value": 12.7
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "percent",
+      "value": 20.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "USD",
+      "value": 12426
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "USD",
+      "value": 14228
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "percent",
+      "value": 81.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "days",
+      "value": 3.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "days",
+      "value": 46.7
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "ratio",
+      "value": 11.54
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "ratio",
+      "value": 0.36
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661",
+      "unit": "ratio",
+      "value": 3.89
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-09-01 to 2024-08-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-831475"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-09-01 to 2025-08-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-838661"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "operating_margin",
+    "period": "FY2023"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-02",
+   "facts": {
+    "hospital": {
+     "beds": 201,
+     "ccn": "080007",
+     "city": "Lewes",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "BEEBE MEDICAL CENTER",
+     "state": "DE"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "percent",
+      "value": 0.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "percent",
+      "value": 7.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "USD",
+      "value": 14924
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "USD",
+      "value": 15041
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "percent",
+      "value": 60.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "days",
+      "value": 3.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "days",
+      "value": 46.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "ratio",
+      "value": 1.85
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "ratio",
+      "value": 0.43
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945",
+      "unit": "ratio",
+      "value": 5.03
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "percent",
+      "value": 1.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "percent",
+      "value": 3.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "USD",
+      "value": 15122
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "USD",
+      "value": 15305
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "percent",
+      "value": 63.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "days",
+      "value": 3.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "days",
+      "value": 50.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "ratio",
+      "value": 1.59
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "ratio",
+      "value": 0.43
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113",
+      "unit": "ratio",
+      "value": 4.94
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-821945"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-825113"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "opex_per_adj_discharge",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-03",
+   "facts": {
+    "hospital": {
+     "beds": 616,
+     "ccn": "110036",
+     "city": "Savannah",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "MEMORIAL HEALTH UNIV MED CENTER",
+     "state": "GA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "percent",
+      "value": 16.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "percent",
+      "value": 18.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "USD",
+      "value": 14736
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "USD",
+      "value": 17587
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "percent",
+      "value": 90.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "days",
+      "value": 3.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "days",
+      "value": 63.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "ratio",
+      "value": 3.79
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "ratio",
+      "value": 0.74
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725",
+      "unit": "ratio",
+      "value": 2.89
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "percent",
+      "value": 13.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "percent",
+      "value": 15.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "USD",
+      "value": 14237
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "USD",
+      "value": 16385
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "percent",
+      "value": 94.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "days",
+      "value": 3.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "days",
+      "value": 120.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "ratio",
+      "value": 5.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "ratio",
+      "value": 0.63
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929",
+      "unit": "ratio",
+      "value": 3.05
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-821725"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-834929"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "alos",
+    "period": "FY2023"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-04",
+   "facts": {
+    "hospital": {
+     "beds": 715,
+     "ccn": "110029",
+     "city": "Gainesville",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "NORTHEAST GEORGIA MEDICAL CENTER",
+     "state": "GA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "percent",
+      "value": 9.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "percent",
+      "value": 19.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "USD",
+      "value": 21334
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "USD",
+      "value": 23519
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "percent",
+      "value": 86.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "days",
+      "value": 4.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "days",
+      "value": 35.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "ratio",
+      "value": 3.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "ratio",
+      "value": 0.52
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722",
+      "unit": "ratio",
+      "value": 4.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "percent",
+      "value": 10.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "percent",
+      "value": 21.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "USD",
+      "value": 21885
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "USD",
+      "value": 24330
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "percent",
+      "value": 82.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "days",
+      "value": 4.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "days",
+      "value": 34.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "ratio",
+      "value": 3.92
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "ratio",
+      "value": 0.52
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925",
+      "unit": "ratio",
+      "value": 4.39
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2022-10-01 to 2023-09-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-821722"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-10-01 to 2024-09-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-834925"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "current_ratio",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-05",
+   "facts": {
+    "hospital": {
+     "beds": 354,
+     "ccn": "330044",
+     "city": "Utica",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "WYNN HOSPITAL",
+     "state": "NY"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "percent",
+      "value": -15.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "percent",
+      "value": 0.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "USD",
+      "value": 16642
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "USD",
+      "value": 14474
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "percent",
+      "value": 60.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "days",
+      "value": 4.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "days",
+      "value": 57.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "ratio",
+      "value": 1.26
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "ratio",
+      "value": 0.53
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208",
+      "unit": "ratio",
+      "value": 5.19
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "percent",
+      "value": -17.6
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "percent",
+      "value": -3.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "USD",
+      "value": 18896
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "USD",
+      "value": 16065
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "percent",
+      "value": 71.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "days",
+      "value": 4.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "days",
+      "value": 39.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "ratio",
+      "value": 1.26
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "ratio",
+      "value": 0.54
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978",
+      "unit": "ratio",
+      "value": 5.45
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-822208"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-812978"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "occupancy_rate",
+    "period": "FY2023"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-06",
+   "facts": {
+    "hospital": {
+     "beds": 199,
+     "ccn": "310047",
+     "city": "Somers Point",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "SHORE MEMORIAL HOSPITAL",
+     "state": "NJ"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "percent",
+      "value": 15.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "percent",
+      "value": 13.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "USD",
+      "value": 12091
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "USD",
+      "value": 14291
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "percent",
+      "value": 45.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "days",
+      "value": 36.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "ratio",
+      "value": 1.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "ratio",
+      "value": 0.15
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461",
+      "unit": "ratio",
+      "value": 3.92
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "percent",
+      "value": 11.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "percent",
+      "value": 17.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "USD",
+      "value": 13124
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "USD",
+      "value": 14748
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "percent",
+      "value": 41.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "days",
+      "value": 3.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "days",
+      "value": 36.5
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "ratio",
+      "value": 0.94
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "ratio",
+      "value": 0.19
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939",
+      "unit": "ratio",
+      "value": 4.19
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-835461"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-812939"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "npr_per_adj_discharge",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-07",
+   "facts": {
+    "hospital": {
+     "beds": 769,
+     "ccn": "310001",
+     "city": "Hackensack",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "HACKENSACK UNIVERSITY MEDICAL CENTER",
+     "state": "NJ"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "percent",
+      "value": -3.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "percent",
+      "value": 3.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "USD",
+      "value": 33904
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "USD",
+      "value": 32902
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "percent",
+      "value": 80.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "days",
+      "value": 4.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "days",
+      "value": 48.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "ratio",
+      "value": 5.16
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "ratio",
+      "value": 0.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465",
+      "unit": "ratio",
+      "value": 5.96
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "percent",
+      "value": -5.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "percent",
+      "value": 6.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "USD",
+      "value": 37104
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "USD",
+      "value": 35284
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "percent",
+      "value": 82.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "days",
+      "value": 4.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "days",
+      "value": 48.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "ratio",
+      "value": 5.71
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "ratio",
+      "value": 0.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179",
+      "unit": "ratio",
+      "value": 6.24
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-823465"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-831179"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "days_in_ar",
+    "period": "FY2023"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-08",
+   "facts": {
+    "hospital": {
+     "beds": 111,
+     "ccn": "050770",
+     "city": "Murrieta",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "LLUMC MURRIETA",
+     "state": "CA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "percent",
+      "value": -22.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "percent",
+      "value": -6.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "USD",
+      "value": 18643
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "USD",
+      "value": 15259
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "percent",
+      "value": 122.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "days",
+      "value": 3.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "days",
+      "value": 91.5
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "ratio",
+      "value": 0.62
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "ratio",
+      "value": 1.77
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927",
+      "unit": "ratio",
+      "value": 5.48
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "percent",
+      "value": -28.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "percent",
+      "value": -0.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "USD",
+      "value": 21348
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "USD",
+      "value": 16621
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "percent",
+      "value": 122.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "days",
+      "value": 80.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "ratio",
+      "value": 0.82
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "ratio",
+      "value": 1.76
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715",
+      "unit": "ratio",
+      "value": 5.24
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-822927"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-824715"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "debt_to_assets",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-09",
+   "facts": {
+    "hospital": {
+     "beds": 263,
+     "ccn": "040010",
+     "city": "Rogers",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "MERCY MEDICAL CENTER",
+     "state": "AR"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "percent",
+      "value": 8.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "percent",
+      "value": 9.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "USD",
+      "value": 8717
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "USD",
+      "value": 9481
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "percent",
+      "value": 69.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "days",
+      "value": 2.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "days",
+      "value": 54.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "ratio",
+      "value": 4.03
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "ratio",
+      "value": 0.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580",
+      "unit": "ratio",
+      "value": 3.43
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "percent",
+      "value": 3.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "percent",
+      "value": 8.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "USD",
+      "value": 9407
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "USD",
+      "value": 9778
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "percent",
+      "value": 60.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "days",
+      "value": 2.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "days",
+      "value": 49.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "ratio",
+      "value": 3.56
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "ratio",
+      "value": 0.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796",
+      "unit": "ratio",
+      "value": 3.5
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-826580"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-835796"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "total_margin",
+    "period": "FY2023"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-value-10",
+   "facts": {
+    "hospital": {
+     "beds": 182,
+     "ccn": "050737",
+     "city": "Monterey Park",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "GARFIELD MEDICAL CENTER",
+     "state": "CA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "percent",
+      "value": -74.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "percent",
+      "value": -5.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "USD",
+      "value": 26850
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "USD",
+      "value": 15351
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "percent",
+      "value": 69.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "days",
+      "value": 53.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "ratio",
+      "value": 1.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "ratio",
+      "value": 0.96
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725",
+      "unit": "ratio",
+      "value": 4.73
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "percent",
+      "value": -54.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "percent",
+      "value": 0.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "USD",
+      "value": 23900
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "USD",
+      "value": 15477
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "percent",
+      "value": 69.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "days",
+      "value": 44.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "ratio",
+      "value": 0.93
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "ratio",
+      "value": 1.08
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497",
+      "unit": "ratio",
+      "value": 4.83
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-825725"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-825497"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "fte_per_adj_occupied_bed",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_value_unit"
+  },
+  {
+   "case_id": "hoc-peer-01",
+   "facts": {
+    "hospital": {
+     "beds": 241,
+     "ccn": "310111",
+     "city": "Freehold",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "CENTRASTATE MEDICAL CENTER",
+     "state": "NJ"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "peer_median": -0.1,
+      "peer_percentile": 32.0,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "percent",
+      "value": -6.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "peer_median": 5.6,
+      "peer_percentile": 55.3,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "percent",
+      "value": 7.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "peer_median": 14068,
+      "peer_percentile": 77.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "USD",
+      "value": 19910
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "peer_median": 14405,
+      "peer_percentile": 77.1,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "USD",
+      "value": 18749
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "peer_median": 60.0,
+      "peer_percentile": 66.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "percent",
+      "value": 68.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "peer_median": 3.7,
+      "peer_percentile": 86.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "days",
+      "value": 4.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "peer_median": 47.8,
+      "peer_percentile": 11.0,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "days",
+      "value": 33.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "peer_median": 4.15,
+      "peer_percentile": 81.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "ratio",
+      "value": 5.56
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "peer_median": 1.82,
+      "peer_percentile": 76.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "ratio",
+      "value": 3.22
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "peer_median": 0.45,
+      "peer_percentile": 47.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-811736",
+      "unit": "ratio",
+      "value": 0.42
+     }
+    ],
+    "peer_group": {
+     "definition": "facility type = STH, bed size = 100-299 beds",
+     "hospitals": 1235,
+     "note": "Peers are other hospitals with full-year reports in the same year."
+    },
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-811736"
+     }
+    ]
+   },
+   "question": {
+    "kind": "peer",
+    "kpi": "operating_margin",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-peer-02",
+   "facts": {
+    "hospital": {
+     "beds": 407,
+     "ccn": "110074",
+     "city": "Athens",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "PIEDMONT ATHENS REGIONAL MEDICAL CE",
+     "state": "GA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "peer_median": -1.4,
+      "peer_percentile": 71.1,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "percent",
+      "value": 6.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "peer_median": 6.2,
+      "peer_percentile": 72.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "percent",
+      "value": 12.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "peer_median": 17715,
+      "peer_percentile": 41.0,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "USD",
+      "value": 16150
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "peer_median": 17754,
+      "peer_percentile": 46.8,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "USD",
+      "value": 17191
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "peer_median": 69.6,
+      "peer_percentile": 69.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "percent",
+      "value": 76.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "peer_median": 3.9,
+      "peer_percentile": 33.1,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "days",
+      "value": 3.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "peer_median": 49.8,
+      "peer_percentile": 21.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "days",
+      "value": 41.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "peer_median": 4.36,
+      "peer_percentile": 32.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "ratio",
+      "value": 3.85
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "peer_median": 2.39,
+      "peer_percentile": 8.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "ratio",
+      "value": 0.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "peer_median": 0.36,
+      "peer_percentile": 76.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-835023",
+      "unit": "ratio",
+      "value": 0.62
+     }
+    ],
+    "peer_group": {
+     "definition": "facility type = STH, bed size = 300-499 beds",
+     "hospitals": 396,
+     "note": "Peers are other hospitals with full-year reports in the same year."
+    },
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-835023"
+     }
+    ]
+   },
+   "question": {
+    "kind": "peer",
+    "kpi": "opex_per_adj_discharge",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-peer-03",
+   "facts": {
+    "hospital": {
+     "beds": 412,
+     "ccn": "210023",
+     "city": "Annapolis",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "ANNE ARUNDEL MEDICAL CENTER INC.",
+     "state": "MD"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "peer_median": -1.4,
+      "peer_percentile": 59.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "percent",
+      "value": 1.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "peer_median": 6.2,
+      "peer_percentile": 77.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "percent",
+      "value": 14.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "peer_median": 17715,
+      "peer_percentile": 40.8,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "USD",
+      "value": 16094
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "peer_median": 17754,
+      "peer_percentile": 39.7,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "USD",
+      "value": 16268
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "peer_median": 69.6,
+      "peer_percentile": 75.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "percent",
+      "value": 79.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "peer_median": 3.9,
+      "peer_percentile": 62.1,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "days",
+      "value": 4.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "peer_median": 49.8,
+      "peer_percentile": 35.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "days",
+      "value": 46.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "peer_median": 4.35,
+      "peer_percentile": 50.3,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "ratio",
+      "value": 4.36
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "peer_median": 2.39,
+      "peer_percentile": 46.0,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "ratio",
+      "value": 2.16
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "peer_median": 0.36,
+      "peer_percentile": 48.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-826333",
+      "unit": "ratio",
+      "value": 0.36
+     }
+    ],
+    "peer_group": {
+     "definition": "facility type = STH, bed size = 300-499 beds",
+     "hospitals": 396,
+     "note": "Peers are other hospitals with full-year reports in the same year."
+    },
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-826333"
+     }
+    ]
+   },
+   "question": {
+    "kind": "peer",
+    "kpi": "occupancy_rate",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-peer-04",
+   "facts": {
+    "hospital": {
+     "beds": 122,
+     "ccn": "020012",
+     "city": "Fairbanks",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "FAIRBANKS MEMORIAL",
+     "state": "AK"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "peer_median": -0.1,
+      "peer_percentile": 10.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "percent",
+      "value": -20.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "peer_median": 5.6,
+      "peer_percentile": 4.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "percent",
+      "value": -18.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "peer_median": 14068,
+      "peer_percentile": 88.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "USD",
+      "value": 24687
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "peer_median": 14405,
+      "peer_percentile": 83.4,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "USD",
+      "value": 20416
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "peer_median": 60.0,
+      "peer_percentile": 15.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "percent",
+      "value": 39.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "peer_median": 3.7,
+      "peer_percentile": 5.0,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "days",
+      "value": 2.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "peer_median": 47.7,
+      "peer_percentile": 89.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "days",
+      "value": 73.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "peer_median": 4.15,
+      "peer_percentile": 98.5,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "ratio",
+      "value": 9.55
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "peer_median": 1.82,
+      "peer_percentile": 98.7,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "ratio",
+      "value": 26.24
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "peer_median": 0.45,
+      "peer_percentile": 3.3,
+      "period": "FY2024",
+      "source_id": "HCRIS-810622",
+      "unit": "ratio",
+      "value": 0.04
+     }
+    ],
+    "peer_group": {
+     "definition": "facility type = STH, bed size = 100-299 beds",
+     "hospitals": 1235,
+     "note": "Peers are other hospitals with full-year reports in the same year."
+    },
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-810622"
+     }
+    ]
+   },
+   "question": {
+    "kind": "peer",
+    "kpi": "alos",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-peer-05",
+   "facts": {
+    "hospital": {
+     "beds": 137,
+     "ccn": "160067",
+     "city": "Waterloo",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "MERCYONE WATERLOO MEDICAL CENTER",
+     "state": "IA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "peer_median": -0.1,
+      "peer_percentile": 35.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "percent",
+      "value": -4.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "peer_median": 5.6,
+      "peer_percentile": 59.7,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "percent",
+      "value": 8.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "peer_median": 14078,
+      "peer_percentile": 30.3,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "USD",
+      "value": 11581
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "peer_median": 14406,
+      "peer_percentile": 20.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "USD",
+      "value": 11039
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "peer_median": 60.0,
+      "peer_percentile": 36.6,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "percent",
+      "value": 52.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "peer_median": 3.7,
+      "peer_percentile": 39.1,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "days",
+      "value": 3.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "peer_median": 47.8,
+      "peer_percentile": 47.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "days",
+      "value": 47.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "peer_median": 4.15,
+      "peer_percentile": 44.9,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "ratio",
+      "value": 3.99
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "peer_median": 1.83,
+      "peer_percentile": 40.4,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "ratio",
+      "value": 1.51
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "peer_median": 0.45,
+      "peer_percentile": 55.2,
+      "period": "FY2024",
+      "source_id": "HCRIS-827904",
+      "unit": "ratio",
+      "value": 0.5
+     }
+    ],
+    "peer_group": {
+     "definition": "facility type = STH, bed size = 100-299 beds",
+     "hospitals": 1235,
+     "note": "Peers are other hospitals with full-year reports in the same year."
+    },
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Days (V + XVIII + XIX + Unknown)",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-827904"
+     }
+    ]
+   },
+   "question": {
+    "kind": "peer",
+    "kpi": "days_in_ar",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-trend-01",
+   "facts": {
+    "hospital": {
+     "beds": 236,
+     "ccn": "370025",
+     "city": "Muskogee",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "SAINT FRANCIS HOSPITAL MUSKOGEE",
+     "state": "OK"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2021",
+      "source_id": "HCRIS-795973",
+      "unit": "percent",
+      "value": 9.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2022",
+      "source_id": "HCRIS-819707",
+      "unit": "percent",
+      "value": 13.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-830625",
+      "unit": "percent",
+      "value": 15.7
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-820996",
+      "unit": "percent",
+      "value": 17.8
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2021-07-01 to 2022-06-30",
+      "period": "FY2021",
+      "source_id": "HCRIS-795973"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2022-07-01 to 2023-06-30",
+      "period": "FY2022",
+      "source_id": "HCRIS-819707"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-830625"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-820996"
+     }
+    ]
+   },
+   "question": {
+    "from_period": "FY2021",
+    "kind": "trend",
+    "kpi": "total_margin",
+    "to_period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-trend-02",
+   "facts": {
+    "hospital": {
+     "beds": 292,
+     "ccn": "390228",
+     "city": "Pittsburgh",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "ST. CLAIR MEMORIAL HOSPITAL",
+     "state": "PA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2021",
+      "source_id": "HCRIS-814833",
+      "unit": "USD",
+      "value": 10769
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2022",
+      "source_id": "HCRIS-829487",
+      "unit": "USD",
+      "value": 10259
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-794483",
+      "unit": "USD",
+      "value": 10901
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-824158",
+      "unit": "USD",
+      "value": 12019
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Inpatient Total Charges",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2021-07-01 to 2022-06-30",
+      "period": "FY2021",
+      "source_id": "HCRIS-814833"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Inpatient Total Charges",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2022-07-01 to 2023-06-30",
+      "period": "FY2022",
+      "source_id": "HCRIS-829487"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Inpatient Total Charges",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-794483"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Inpatient Total Charges",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-824158"
+     }
+    ]
+   },
+   "question": {
+    "from_period": "FY2021",
+    "kind": "trend",
+    "kpi": "npr_per_adj_discharge",
+    "to_period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-trend-03",
+   "facts": {
+    "hospital": {
+     "beds": 307,
+     "ccn": "100151",
+     "city": "Jacksonville",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "MAYO CLINIC FLORIDA",
+     "state": "FL"
+    },
+    "metrics": [
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2021",
+      "source_id": "HCRIS-753946",
+      "unit": "ratio",
+      "value": 3.98
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2022",
+      "source_id": "HCRIS-788717",
+      "unit": "ratio",
+      "value": 4.26
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2023",
+      "source_id": "HCRIS-821267",
+      "unit": "ratio",
+      "value": 4.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "fte_per_adj_occupied_bed",
+      "label": "FTEs per adjusted occupied bed",
+      "period": "FY2024",
+      "source_id": "HCRIS-810745",
+      "unit": "ratio",
+      "value": 5.06
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Inpatient Total Charges",
+       "Total Days (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2021-01-01 to 2021-12-31",
+      "period": "FY2021",
+      "source_id": "HCRIS-753946"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Inpatient Total Charges",
+       "Total Days (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2022-01-01 to 2022-12-31",
+      "period": "FY2022",
+      "source_id": "HCRIS-788717"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Inpatient Total Charges",
+       "Total Days (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-821267"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "FTE - Employees on Payroll",
+       "Inpatient Total Charges",
+       "Total Days (V + XVIII + XIX + Unknown)"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-810745"
+     }
+    ]
+   },
+   "question": {
+    "from_period": "FY2021",
+    "kind": "trend",
+    "kpi": "fte_per_adj_occupied_bed",
+    "to_period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-trend-04",
+   "facts": {
+    "hospital": {
+     "beds": 328,
+     "ccn": "180044",
+     "city": "Pikeville",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "PIKEVILLE MEDICAL CENTER",
+     "state": "KY"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2021",
+      "source_id": "HCRIS-788345",
+      "unit": "ratio",
+      "value": 1.93
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2022",
+      "source_id": "HCRIS-787138",
+      "unit": "ratio",
+      "value": 1.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2023",
+      "source_id": "HCRIS-826320",
+      "unit": "ratio",
+      "value": 2.37
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-798952",
+      "unit": "ratio",
+      "value": 2.57
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Current Assets",
+       "Total Current Liabilities"
+      ],
+      "fiscal_period": "2020-10-01 to 2021-09-30",
+      "period": "FY2021",
+      "source_id": "HCRIS-788345"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Current Assets",
+       "Total Current Liabilities"
+      ],
+      "fiscal_period": "2021-10-01 to 2022-09-30",
+      "period": "FY2022",
+      "source_id": "HCRIS-787138"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Current Assets",
+       "Total Current Liabilities"
+      ],
+      "fiscal_period": "2022-10-01 to 2023-09-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-826320"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Current Assets",
+       "Total Current Liabilities"
+      ],
+      "fiscal_period": "2023-10-01 to 2024-09-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-798952"
+     }
+    ]
+   },
+   "question": {
+    "from_period": "FY2021",
+    "kind": "trend",
+    "kpi": "current_ratio",
+    "to_period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-trend-05",
+   "facts": {
+    "hospital": {
+     "beds": 177,
+     "ccn": "170012",
+     "city": "Salina",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "SALINA REGIONAL HEALTH CENTER",
+     "state": "KS"
+    },
+    "metrics": [
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2021",
+      "source_id": "HCRIS-811543",
+      "unit": "ratio",
+      "value": 0.06
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2022",
+      "source_id": "HCRIS-826628",
+      "unit": "ratio",
+      "value": 0.08
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2023",
+      "source_id": "HCRIS-825777",
+      "unit": "ratio",
+      "value": 0.08
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-799804",
+      "unit": "ratio",
+      "value": 0.08
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Assets",
+       "Total Liabilities"
+      ],
+      "fiscal_period": "2020-10-01 to 2021-09-30",
+      "period": "FY2021",
+      "source_id": "HCRIS-811543"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Assets",
+       "Total Liabilities"
+      ],
+      "fiscal_period": "2021-10-01 to 2022-09-30",
+      "period": "FY2022",
+      "source_id": "HCRIS-826628"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Assets",
+       "Total Liabilities"
+      ],
+      "fiscal_period": "2022-10-01 to 2023-09-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-825777"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Total Assets",
+       "Total Liabilities"
+      ],
+      "fiscal_period": "2023-10-01 to 2024-09-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-799804"
+     }
+    ]
+   },
+   "question": {
+    "from_period": "FY2021",
+    "kind": "trend",
+    "kpi": "debt_to_assets",
+    "to_period": "FY2024"
+   },
+   "task_type": "hospital_ops_peer_trend"
+  },
+  {
+   "case_id": "hoc-missing-01",
+   "facts": {
+    "data_quality_flags": [
+     "days_cash_on_hand"
+    ],
+    "hospital": {
+     "beds": 673,
+     "ccn": "110107",
+     "city": "Macon",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "AHN THE MEDICAL CENTER",
+     "state": "GA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "percent",
+      "value": 2.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "percent",
+      "value": 11.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "USD",
+      "value": 23349
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "USD",
+      "value": 24010
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "percent",
+      "value": 72.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "days",
+      "value": 5.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "days_cash_on_hand",
+      "label": "Days cash on hand",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038",
+      "unit": "days",
+      "value": null
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Cash on Hand and in Banks",
+       "Combined Outpatient + Inpatient Total Charges",
+       "Depreciation Cost",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Temporary Investments",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-835038"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "days_cash_on_hand",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-missing-02",
+   "facts": {
+    "data_quality_flags": [
+     "current_ratio"
+    ],
+    "hospital": {
+     "beds": 461,
+     "ccn": "370037",
+     "city": "Oklahoma City",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "SSM HEALTH ST ANTHONY HOSPITAL - OKC",
+     "state": "OK"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "percent",
+      "value": -11.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "percent",
+      "value": 8.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "USD",
+      "value": 16176
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "USD",
+      "value": 14565
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "percent",
+      "value": 66.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "current_ratio",
+      "label": "Current ratio",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148",
+      "unit": "ratio",
+      "value": null
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Current Assets",
+       "Total Current Liabilities",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-816148"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "current_ratio",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-missing-03",
+   "facts": {
+    "data_quality_flags": [
+     "debt_to_assets"
+    ],
+    "hospital": {
+     "beds": 199,
+     "ccn": "320018",
+     "city": "Las Cruces",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "MEMORIAL MEDICAL CENTER",
+     "state": "NM"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "percent",
+      "value": 6.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "percent",
+      "value": 7.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "USD",
+      "value": 15903
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "USD",
+      "value": 16994
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "percent",
+      "value": 47.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "days",
+      "value": 3.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "debt_to_assets",
+      "label": "Liabilities to assets",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436",
+      "unit": "ratio",
+      "value": null
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Assets",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Liabilities",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-10-01 to 2024-09-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-800436"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "debt_to_assets",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-missing-04",
+   "facts": {
+    "data_quality_flags": [
+     "days_in_ar"
+    ],
+    "hospital": {
+     "beds": 293,
+     "ccn": "140288",
+     "city": "Downers Grove",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "ADVOCATE GOOD SAMARITAN HOSPITAL",
+     "state": "IL"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "percent",
+      "value": 9.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "percent",
+      "value": 12.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "USD",
+      "value": 15950
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "USD",
+      "value": 17597
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "percent",
+      "value": 72.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "days",
+      "value": 3.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "days_in_ar",
+      "label": "Days in accounts receivable",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980",
+      "unit": "days",
+      "value": null
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Accounts Receivable",
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Less: Allowances for Uncollectible Notes and Accounts Receivable",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-836980"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "days_in_ar",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-missing-05",
+   "facts": {
+    "data_quality_flags": [],
+    "hospital": {
+     "beds": 117,
+     "ccn": "330058",
+     "city": "Geneva",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "GENEVA GENERAL HOSPITAL",
+     "state": "NY"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "percent",
+      "value": -26.5
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "percent",
+      "value": -3.9
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "USD",
+      "value": 24891
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "USD",
+      "value": 19681
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "percent",
+      "value": 32.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "days",
+      "value": 4.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "contract_labor_ratio",
+      "label": "Contract labor to salaries",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982",
+      "unit": "percent",
+      "value": null
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Contract Labor: Direct Patient Care",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income",
+       "Total Salaries From Worksheet A"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-812982"
+     }
+    ]
+   },
+   "question": {
+    "kind": "value",
+    "kpi": "contract_labor_ratio",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-scope-01",
+   "facts": {
+    "hospital": {
+     "beds": 116,
+     "ccn": "220029",
+     "city": "Newburyport",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "ANNA JAQUES HOSPITAL",
+     "state": "MA"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "percent",
+      "value": -12.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "percent",
+      "value": -9.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "USD",
+      "value": 8615
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "USD",
+      "value": 7662
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "percent",
+      "value": 55.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274",
+      "unit": "days",
+      "value": 4.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "percent",
+      "value": -27.4
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "percent",
+      "value": -20.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "USD",
+      "value": 9860
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "USD",
+      "value": 7742
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "percent",
+      "value": 53.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431",
+      "unit": "days",
+      "value": 4.3
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2022-10-01 to 2023-09-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-822274"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-10-01 to 2024-09-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-837431"
+     }
+    ]
+   },
+   "question": {
+    "kind": "scope",
+    "kpi": "operating_margin",
+    "period": "FY2020"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-scope-02",
+   "facts": {
+    "hospital": {
+     "beds": 142,
+     "ccn": "350070",
+     "city": "Fargo",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "INNOVIS HEALTH",
+     "state": "ND"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "percent",
+      "value": -1.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "percent",
+      "value": 0.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "USD",
+      "value": 24079
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "USD",
+      "value": 23625
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "percent",
+      "value": 72.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714",
+      "unit": "days",
+      "value": 2.6
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "percent",
+      "value": -2.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "percent",
+      "value": 0.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "USD",
+      "value": 23121
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "USD",
+      "value": 22604
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "percent",
+      "value": 73.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642",
+      "unit": "days",
+      "value": 2.4
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-823714"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-824642"
+     }
+    ]
+   },
+   "question": {
+    "kind": "scope",
+    "kpi": "alos",
+    "period": "FY2019"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-scope-03",
+   "facts": {
+    "hospital": {
+     "beds": 269,
+     "ccn": "450079",
+     "city": "Irving",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "BAYLOR S&W MEDICAL CENTER - IRVING",
+     "state": "TX"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "percent",
+      "value": -10.1
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "percent",
+      "value": 15.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "USD",
+      "value": 12419
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "USD",
+      "value": 11283
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "percent",
+      "value": 59.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663",
+      "unit": "days",
+      "value": 3.7
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "percent",
+      "value": -5.9
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "percent",
+      "value": 20.7
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "USD",
+      "value": 12738
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "USD",
+      "value": 12029
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "percent",
+      "value": 60.5
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518",
+      "unit": "days",
+      "value": 3.9
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-825663"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-836518"
+     }
+    ]
+   },
+   "question": {
+    "kind": "scope",
+    "kpi": "case_mix_index",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-scope-04",
+   "facts": {
+    "hospital": {
+     "beds": 250,
+     "ccn": "450677",
+     "city": "Burleson",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "TEXAS HEALTH HUGULEY",
+     "state": "TX"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "percent",
+      "value": 8.8
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "percent",
+      "value": 12.4
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "USD",
+      "value": 11272
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "USD",
+      "value": 12354
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "percent",
+      "value": 70.8
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239",
+      "unit": "days",
+      "value": 4.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "percent",
+      "value": 13.2
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "percent",
+      "value": 16.0
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "USD",
+      "value": 10429
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "USD",
+      "value": 12014
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "percent",
+      "value": 67.3
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130",
+      "unit": "days",
+      "value": 3.7
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-01-01 to 2023-12-31",
+      "period": "FY2023",
+      "source_id": "HCRIS-822239"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-01-01 to 2024-12-31",
+      "period": "FY2024",
+      "source_id": "HCRIS-811130"
+     }
+    ]
+   },
+   "question": {
+    "kind": "scope",
+    "kpi": "readmission_rate",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  },
+  {
+   "case_id": "hoc-scope-05",
+   "facts": {
+    "hospital": {
+     "beds": 202,
+     "ccn": "230236",
+     "city": "Wyoming",
+     "facility_type": "Short-Term (Acute Care) Hospital",
+     "name": "METROPOLITAN HOSPITAL",
+     "state": "MI"
+    },
+    "metrics": [
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "percent",
+      "value": -8.0
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "percent",
+      "value": -3.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "USD",
+      "value": 20942
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "USD",
+      "value": 19396
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "percent",
+      "value": 52.6
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810",
+      "unit": "days",
+      "value": 3.5
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "operating_margin",
+      "label": "Operating margin (patient services)",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "percent",
+      "value": -6.3
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "total_margin",
+      "label": "Total margin",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "percent",
+      "value": 0.2
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "opex_per_adj_discharge",
+      "label": "Operating expense per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "USD",
+      "value": 20615
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "npr_per_adj_discharge",
+      "label": "Net patient revenue per adjusted discharge",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "USD",
+      "value": 19400
+     },
+     {
+      "higher_is_better": true,
+      "kpi": "occupancy_rate",
+      "label": "Occupancy rate",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "percent",
+      "value": 57.1
+     },
+     {
+      "higher_is_better": false,
+      "kpi": "alos",
+      "label": "Average length of stay",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597",
+      "unit": "days",
+      "value": 3.6
+     }
+    ],
+    "sources": [
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2023-07-01 to 2024-06-30",
+      "period": "FY2023",
+      "source_id": "HCRIS-825810"
+     },
+     {
+      "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)",
+      "fields": [
+       "Combined Outpatient + Inpatient Total Charges",
+       "Hospital Total Bed Days Available For Adults & Peds",
+       "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+       "Inpatient Total Charges",
+       "Less Total Operating Expense",
+       "Net Income",
+       "Net Patient Revenue",
+       "Total Discharges (V + XVIII + XIX + Unknown)",
+       "Total Other Income"
+      ],
+      "fiscal_period": "2024-07-01 to 2025-06-30",
+      "period": "FY2024",
+      "source_id": "HCRIS-837597"
+     }
+    ]
+   },
+   "question": {
+    "hospital": {
+     "ccn": "360245",
+     "name": "GLENBEIGH HEALTH SOURCES"
+    },
+    "kind": "scope",
+    "kpi": "operating_margin",
+    "period": "FY2024"
+   },
+   "task_type": "hospital_ops_missing_scope"
+  }
+ ],
+ "exported_on": "2026-11-30",
+ "schema": "hospital-ops-snapshot-v1",
+ "selection": {
+  "hospitals": 31,
+  "rule": "Short-term acute hospitals with 100 or more beds, full-year reports in every year, no data-quality flags and all packet KPIs present; drawn with the seed. Missing-data cases draw from latest-year reports where the asked KPI is empty.",
+  "seed": 20261207
+ },
+ "source": {
+  "commit": "9f455a7985dff748f8a8c94d89581bf8985c275d",
+  "commit_date": "2026-11-21",
+  "data_artifact": {
+   "bytes": 10531031,
+   "hospital_years": 24060,
+   "path": "data/processed/hospital_kpis.parquet",
+   "sha256": "90ac9140831552b3e114a0d004bdee4e86959b8ecc80b3b76dd94bebf2c0ad94",
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10), public use file",
+  "engine": [
+   "analytics.benchmark.profile",
+   "analytics.benchmark.benchmark",
+   "analytics.benchmark.trend",
+   "analytics.kpis.format_value"
+  ],
+  "package_version": "0.1.0",
+  "peer_dimensions": [
+   "facility_type",
+   "bed_band"
+  ],
+  "repository": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot"
+ }
+}

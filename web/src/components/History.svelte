@@ -68,7 +68,7 @@
         <span class="grid size-9 shrink-0 place-items-center rounded-xl {h.title ? 'bg-accent-soft text-accent-text' : 'bg-sunken text-muted'}">{#if h.title}<MessageSquare size={15} aria-hidden="true" />{:else}<FlaskConical size={15} aria-hidden="true" />{/if}</span>
         <span class="min-w-0 flex-1">
           <strong class="block truncate text-sm font-medium">{h.title ? (h.chat_name ?? h.title) : h.model_id}</strong>
-          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : 'Matched benchmark'}</span>
+          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : h.suite ? h.suite + ' · frozen suite' : 'Matched benchmark'}</span>
         </span>
         <span class="num shrink-0 text-xs text-faint">{clock(h.started_at)}</span>
         <ChevronRight size={15} class="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

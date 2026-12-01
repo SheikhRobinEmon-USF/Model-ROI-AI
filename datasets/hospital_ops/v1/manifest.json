@@ -1,0 +1,123 @@
+{
+ "case_count": 30,
+ "case_ids": [
+  "hoc-value-01",
+  "hoc-value-02",
+  "hoc-value-03",
+  "hoc-value-04",
+  "hoc-value-05",
+  "hoc-value-06",
+  "hoc-value-07",
+  "hoc-value-08",
+  "hoc-value-09",
+  "hoc-value-10",
+  "hoc-peer-01",
+  "hoc-peer-02",
+  "hoc-peer-03",
+  "hoc-peer-04",
+  "hoc-peer-05",
+  "hoc-trend-01",
+  "hoc-trend-02",
+  "hoc-trend-03",
+  "hoc-trend-04",
+  "hoc-trend-05",
+  "hoc-missing-01",
+  "hoc-missing-02",
+  "hoc-missing-03",
+  "hoc-missing-04",
+  "hoc-missing-05",
+  "hoc-scope-01",
+  "hoc-scope-02",
+  "hoc-scope-03",
+  "hoc-scope-04",
+  "hoc-scope-05"
+ ],
+ "case_schema": "evalcase-v2",
+ "costs": {
+  "provider_fees_usd": 0,
+  "total_compute_cost": "not measured"
+ },
+ "dataset_file": "cases.jsonl",
+ "dataset_sha256": "caac7fafd0600b7cea80752b935bf15df87062f0fbe1b19f399a4d65aa7d83dc",
+ "dataset_version": "hospital-ops-v1",
+ "default_models": [
+  "qwen3:4b",
+  "gemma4:e4b"
+ ],
+ "evidence_label": "Hospital Ops engine-derived development evidence",
+ "frozen_on": "2026-11-30",
+ "grader": {
+  "judge": null,
+  "name": "json_exact",
+  "version": "json-exact-v2"
+ },
+ "holdout": {
+  "manifest": "evals/holdout/manifest.json",
+  "status": "open"
+ },
+ "limits": [
+  "Development evidence derived from the Hospital Ops engine, not independently verified ground truth.",
+  "Thirty cases support no claim of overall model superiority; a paired difference applies to these cases only.",
+  "The release holdout is a separate, still-open gate; these cases can never count toward it.",
+  "Expected answers copy and compare engine figures; they test reading and interpretation, not the engine's arithmetic.",
+  "Latency is exploratory: it depends on the machine and includes model loading on each model's first case.",
+  "Provider fees are zero for local inference; total compute cost (hardware, electricity) is not measured.",
+  "Hospital names come from public CMS cost reports and are unaffiliated examples, not endorsements or assessments."
+ ],
+ "options": {
+  "num_ctx": 8192,
+  "num_predict": 512,
+  "seed": 7,
+  "temperature": 0
+ },
+ "prompt": {
+  "output_schema_sha256": "7e5d49a035cd6f645cd7ad6d88294124adad31095ebb31e21f1f3de2e9db5e78",
+  "structured_output": true,
+  "system_sha256": "9acce19a6920beeb4190bd743c05c32a1230734b6ad198e1104e68e7d0c47299"
+ },
+ "release_holdout": false,
+ "selection": {
+  "hospitals": 31,
+  "rule": "Short-term acute hospitals with 100 or more beds, full-year reports in every year, no data-quality flags and all packet KPIs present; drawn with the seed. Missing-data cases draw from latest-year reports where the asked KPI is empty.",
+  "seed": 20261207
+ },
+ "snapshot_file": "source_snapshot.json",
+ "snapshot_sha256": "394fd9a746d95c468c287e7420fe380db07a1352d3997e6211e2030349831150",
+ "source": {
+  "commit": "9f455a7985dff748f8a8c94d89581bf8985c275d",
+  "commit_date": "2026-11-21",
+  "data_artifact": {
+   "bytes": 10531031,
+   "hospital_years": 24060,
+   "path": "data/processed/hospital_kpis.parquet",
+   "sha256": "90ac9140831552b3e114a0d004bdee4e86959b8ecc80b3b76dd94bebf2c0ad94",
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10), public use file",
+  "engine": [
+   "analytics.benchmark.profile",
+   "analytics.benchmark.benchmark",
+   "analytics.benchmark.trend",
+   "analytics.kpis.format_value"
+  ],
+  "package_version": "0.1.0",
+  "peer_dimensions": [
+   "facility_type",
+   "bed_band"
+  ],
+  "repository": "https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot"
+ },
+ "split": "dev",
+ "suite": "hospital_ops_model_choice",
+ "task_slices": {
+  "hospital_ops_missing_scope": 10,
+  "hospital_ops_peer_trend": 10,
+  "hospital_ops_value_unit": 10
+ },
+ "title": "Hospital Ops model choice"
+}

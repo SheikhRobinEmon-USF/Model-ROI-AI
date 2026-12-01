@@ -8,7 +8,14 @@ from modelroi.providers.local import generate
 from modelroi.graders.exact import grade, structure_metrics
 from modelroi.evaluation import wilson, percentile
 
-def run(cases, model='qwen3:4b', progress=None, generate_fn=None):
+def failure_reason(exc):
+    """Why an attempt produced no answer; every one of these counts as a miss."""
+    if isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError):
+        return 'timeout'
+    return 'inference_error'
+
+
+def run(cases, model='qwen3:4b', progress=None, generate_fn=None, generate_options=None, response_schema=None):
     rows=[]
     started=datetime.now(timezone.utc).isoformat()
     for i,case in enumerate(cases):
@@ -17,7 +24,7 @@ def run(cases, model='qwen3:4b', progress=None, generate_fn=None):
              'expected':case.expected,'review_status':case.review_status}
         try:
             if generate_fn is None:
-                response = generate(model, case.input, keep_alive=0 if i + 1 == len(cases) else "15s")
+                response = generate(model, case.input, keep_alive=0 if i + 1 == len(cases) else "15s", **(generate_options or {}))
             else:
                 response = generate_fn(model, case.input)
             result=grade(case,response['output'])
@@ -25,9 +32,9 @@ def run(cases, model='qwen3:4b', progress=None, generate_fn=None):
                 result={'passed':False,'reason':'output_truncated'}
             row.update(response,**result,status='completed')
         except Exception as exc:
-            row.update(output='',passed=False,reason='inference_error',status='failed',
-                       error_type=type(exc).__name__,latency_ms=(perf_counter()-start)*1000)
-        row.update(structure_metrics(case, row["output"]))
+            row.update(output='',passed=False,reason=failure_reason(exc),status='failed',
+                       error_type=type(exc).__name__,error=str(exc)[:300],latency_ms=(perf_counter()-start)*1000)
+        row.update(structure_metrics(case, row["output"], response_schema))
         rows.append(row)
         if progress:
             progress(i+1,len(cases))

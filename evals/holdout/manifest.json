@@ -1,0 +1,14 @@
+{
+ "status": "open",
+ "minimum_cases": 10,
+ "first_candidate_tuning_on": null,
+ "requirements": [
+  "At least 10 independently authored cases that no model, prompt or setting was tuned on.",
+  "Each case records its author, a different reviewer, provenance evidence and a reviewed expected output.",
+  "Cases are frozen (frozen_on) before any candidate tuning and never reuse a development case ID.",
+  "For an end-to-end Hospital Ops claim, references are checked against the underlying CMS fields or hand calculations.",
+  "Holdout results and denominators are reported separately from every development suite."
+ ],
+ "cases": [],
+ "results": []
+}

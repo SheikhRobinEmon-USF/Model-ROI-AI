@@ -68,7 +68,8 @@ def installed_match(model, installed):
                 return entry
     return None
 
-def generate(model, prompt, history=(), *, keep_alive=0):
+def generate(model, prompt, history=(), *, keep_alive=0, system=None, response_format=None, options=None, timeout=180):
+    """One local answer. A frozen suite passes its own system prompt, output schema and options, identical for every model."""
     custom = model.startswith(PREFIX)
     model = tag_for(model)
     state = current.get()
@@ -82,15 +83,22 @@ def generate(model, prompt, history=(), *, keep_alive=0):
     if match is None:
         raise ValueError(f'{model} is not installed. In Terminal run: ollama pull {model}')
     start = perf_counter()
-    options = {'temperature': 0, 'num_ctx': chat_budget().tokens if history else 4096, 'num_predict': 512}
-    payload = {'model': match.get('name') or match['model'], 'messages': [*history, {'role': 'user', 'content': prompt}],
+    options = dict(options) if options else {'temperature': 0, 'num_ctx': chat_budget().tokens if history else 4096, 'num_predict': 512}
+    messages = ([{'role': 'system', 'content': system}] if system else []) + [*history, {'role': 'user', 'content': prompt}]
+    payload = {'model': match.get('name') or match['model'], 'messages': messages,
                'stream': False, 'options': options, 'keep_alive': keep_alive}
+    if response_format is not None:
+        payload['format'] = response_format
     # Answers are compared without a reasoning phase, which would otherwise spend the output budget.
     # Ollama reports whether a model can think; older servers do not, so fall back to the known tags.
     capabilities = match.get('capabilities')
     if 'thinking' in capabilities if capabilities is not None else (not custom and model.split(':')[0] != 'phi4-mini'):
         payload['think'] = False
-    result = request('/api/chat', payload)
+    try:
+        result = request('/api/chat', payload, timeout=timeout)
+    except HTTPError as exc:
+        # Keep Ollama's explanation (for example a model that cannot load or follow the output schema).
+        raise ValueError(f"Ollama could not run {model}: {ollama_error(exc) or f'HTTP {exc.code}'}") from None
     if not result.get('done'):
         raise ValueError('Incomplete local generation')
     return {'evidence_type':'local_inference','model_id':result.get('model',model),
@@ -100,7 +108,8 @@ def generate(model, prompt, history=(), *, keep_alive=0):
         'input_tokens':result.get('prompt_eval_count'),'output_tokens':result.get('eval_count'),
         'latency_ms':(perf_counter()-start)*1000,'provider_api_cost_usd':0,
         'total_compute_cost_usd':None,'cost_note':'Local electricity and hardware cost not measured',
-        'done_reason':result.get('done_reason'),'settings':{**options,'think':payload.get('think')}}
+        'done_reason':result.get('done_reason'),'settings':{**options,'think':payload.get('think'),
+                                                       'structured_output':response_format is not None,'timeout_seconds':timeout}}
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()

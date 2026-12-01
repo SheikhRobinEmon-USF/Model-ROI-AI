@@ -17,6 +17,8 @@ def directory():
 def _write(db, report):
     run_id = str(UUID(report["run_id"]))
     summary = {key: report[key] for key in ("run_id", "started_at", "model_id")}
+    if isinstance(report.get("suite"), dict):
+        summary["suite"] = report["suite"].get("title")
     if report.get("evidence_type") == "custom_prompt":
         summary.update(title=" ".join(report["prompt"].split())[:75], parent_id=report.get("parent_id"),
                        chat_name=report.get("chat_name"), pinned=report.get("pinned"))

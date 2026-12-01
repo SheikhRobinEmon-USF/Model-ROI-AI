@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleX, Download, MessageSquare, RefreshCw, Sparkles, Trophy } from '@lucide/svelte'
+  import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleX, Download, MessageSquare, RefreshCw, Sparkles, Trophy, Scale } from '@lucide/svelte'
   import { fly } from 'svelte/transition'
   import { studio } from '../lib/studio.svelte'
   import { percent, scoreTone, seconds } from '../lib/format'
@@ -22,15 +22,27 @@
   const slowest = $derived(Math.max(1, ...(report?.answers ?? []).map((a: any) => a.latency_ms ?? 0)))
   const cases = $derived(runs[0]?.results ?? [])
   const current = $derived(cases[studio.caseIndex])
+  const frozen = $derived(!!report?.suite)
+  const REASONS: Record<string, string> = { exact_match: 'Exact match', field_or_type_mismatch: 'Wrong value or field', invalid_json: 'Invalid JSON',
+    output_truncated: 'Truncated', timeout: 'Timed out', inference_error: 'Inference error' }
+  const reason = (code: string | undefined) => (code ? REASONS[code] ?? code.replaceAll('_', ' ') : '')
+  const SLICES: Record<string, string> = { hospital_ops_value_unit: 'Value and unit checks', hospital_ops_peer_trend: 'Peer and trend interpretation',
+    hospital_ops_missing_scope: 'Missing data and scope' }
+  const slice = (key: string) => SLICES[key] ?? key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
+  const inspect = (caseId: string) => {
+    const index = cases.findIndex((row: any) => row.case_id === caseId)
+    if (index >= 0) { studio.caseIndex = index; document.getElementById('inspect')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+  }
   const stats = (r: any) => [
-    ['Median attempt', seconds(r.p50_ms)],
+    [frozen ? 'Median attempt (exploratory)' : 'Median attempt', seconds(r.p50_ms)],
     ['p95 attempt', seconds(r.p95_ms)],
     ...(r.metrics ? [
-      ...(['correctness', 'faithfulness'] as const).map((key) => ['Judged ' + key, r.quality_dimensions?.[key] ? r.quality_dimensions[key].mean.toFixed(1) + ' / 10' : 'N/A']),
+      ...(frozen ? [] : ['correctness', 'faithfulness'] as const).map((key) => ['Judged ' + key, r.quality_dimensions?.[key] ? r.quality_dimensions[key].mean.toFixed(1) + ' / 10' : 'N/A']),
       ['Schema compliance', percent(r.metrics.schema_rate, 1)],
       ['Request errors', percent(r.metrics.error_rate, 1)],
-      ['Fees per success', r.metrics.provider_cost_per_success == null ? 'Unavailable' : '$' + r.metrics.provider_cost_per_success],
-      ...(r.metrics.field_micro_f1 != null ? [['Extraction field F1', r.metrics.field_micro_f1.toFixed(3)]] : []),
+      ...(frozen ? [['Provider fees', '$0.00 (local)'], ['Total compute cost', 'Not measured']]
+        : [['Fees per success', r.metrics.provider_cost_per_success == null ? 'Unavailable' : '$' + r.metrics.provider_cost_per_success]]),
+      ...(r.metrics.field_micro_f1 != null ? [[frozen ? 'Answer field F1' : 'Extraction field F1', r.metrics.field_micro_f1.toFixed(3)]] : []),
     ] : []),
   ]
 </script>
@@ -43,7 +55,7 @@
   </div>
 {:else}
   <div class="toolbar mb-4 flex flex-wrap items-center gap-2">
-    <span class="chip">{report.answers ? 'Prompt comparison' : 'Matched workload'}</span>
+    <span class="chip">{report.answers ? 'Prompt comparison' : frozen ? 'Frozen suite · ' + report.suite.title : 'Matched workload'}</span>
     <span class="text-[13px] text-muted">{new Date(report.started_at).toLocaleString()}</span>
     <span class="ml-auto flex flex-wrap gap-2">
       {#if report.answers}<button class="btn btn-sm" disabled={!!studio.busy} onclick={() => studio.action('Opening chat', () => studio.resume(report))}><MessageSquare size={14} aria-hidden="true" />Continue chat</button>{/if}
@@ -51,11 +63,12 @@
     </span>
   </div>
 
+  {#if !frozen}
   <section class="relative mb-7 overflow-hidden rounded-[1.1rem] bg-linear-to-br from-accent-text/60 via-line to-[#3ddbb0]/50 p-px shadow-card" aria-label="Comparison summary" in:fly={rise()}>
     <div class="rounded-[calc(1.1rem-1px)] bg-surface p-5 sm:p-6">
       <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 class="flex items-center gap-2 font-semibold"><Sparkles size={16} class="text-accent-text" aria-hidden="true" />Comparison summary</h2>
-        <small class="num text-xs text-faint">OpenAI · {report.comparison_summary?.model ?? report.judge_model ?? 'gpt-oss:20b'}</small>
+        <small class="num text-xs text-faint">{#if frozen}Computed from the results · no judge model{:else}OpenAI · {report.comparison_summary?.model ?? report.judge_model ?? 'gpt-oss:20b'}{/if}</small>
       </div>
       {#if report.comparison_summary}
         <p class="max-w-[72ch] whitespace-pre-wrap text-[15px] leading-relaxed">{report.comparison_summary.text}</p>
@@ -68,6 +81,7 @@
       {:else}<p class="text-sm text-faint">A summary will appear once this run is saved.</p>{/if}
     </div>
   </section>
+  {/if}
 
   {#if report.answers}
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -150,6 +164,34 @@
       </section>
     {/if}
 
+    {#if frozen}
+      {@const decision = report.decision}
+      {@const suite = report.suite}
+      {@const config = report.run_config ?? {}}
+      <section class="decision mb-7 rounded-2xl border p-5 {decision?.status === 'difference_detected' ? 'border-accent-text/40 bg-accent-soft' : 'border-warn/40 bg-warn/10'}" aria-label="Model choice">
+        <p class="eyebrow mb-1.5">{suite.evidence_label}</p>
+        <h2 class="flex items-center gap-2 text-lg font-semibold">{#if decision?.status === 'difference_detected'}<Trophy size={17} class="text-accent-text" aria-hidden="true" />Difference detected on these {suite.case_count} cases{:else}<Scale size={17} class="text-warn" aria-hidden="true" />Inconclusive: no model choice supported{/if}</h2>
+        <p class="mt-1.5 max-w-[78ch] text-[14px] leading-relaxed">{decision?.statement}</p>
+        <p class="mt-3 flex flex-wrap gap-1.5 text-xs"><span class="chip">Release holdout: {suite.holdout_gate}</span><span class="chip">Not independent ground truth</span><span class="chip">No judge model</span></p>
+      </section>
+      <details class="card group/rc mb-7 px-5">
+        <summary class="flex min-h-12 items-center gap-2 text-sm font-semibold"><ChevronDown size={14} class="text-faint transition-transform group-open/rc:rotate-180" aria-hidden="true" />Run details and provenance</summary>
+        <dl class="grid gap-x-6 gap-y-3 pb-5 text-[13px] sm:grid-cols-2">
+          <div><dt class="text-[11.5px] text-faint">Suite</dt><dd>{suite.title} · {suite.dataset_version} · <span class="num">{suite.case_count}</span> cases in a fixed order</dd></div>
+          <div><dt class="text-[11.5px] text-faint">Dataset SHA-256</dt><dd class="num break-all">{suite.dataset_sha256}</dd></div>
+          <div><dt class="text-[11.5px] text-faint">Hospital Ops source</dt><dd><a class="num underline decoration-line-strong underline-offset-2 hover:text-accent-text" href={suite.source.repository + '/tree/' + suite.source.commit} target="_blank" rel="noreferrer">{suite.source.commit.slice(0, 12)}</a> · data <span class="num">{suite.source.data_sha256.slice(0, 12)}…</span></dd></div>
+          <div><dt class="text-[11.5px] text-faint">Grader</dt><dd>{suite.grader.name} {suite.grader.version} · deterministic</dd></div>
+          <div><dt class="text-[11.5px] text-faint">Settings for both models</dt><dd class="num">{Object.entries(suite.options).map(([k, v]) => k + ' ' + v).join(' · ')}</dd></div>
+          <div><dt class="text-[11.5px] text-faint">Prompt</dt><dd class="num">system {suite.prompt.system_sha256.slice(0, 12)}… · schema {suite.prompt.output_schema_sha256.slice(0, 12)}…</dd></div>
+          {#each config.models ?? [] as m}
+            <div><dt class="text-[11.5px] text-faint">{name(m.id)}</dt><dd class="num break-all">{[m.parameters, m.quantization].filter(Boolean).join(' · ')}{m.digest ? ' · digest ' + m.digest.slice(0, 12) + '…' : ' · digest unavailable'}</dd></div>
+          {/each}
+          <div><dt class="text-[11.5px] text-faint">Machine</dt><dd>{[config.machine?.processor, config.machine?.architecture, config.machine?.memory_gb && config.machine.memory_gb + ' GB', config.machine?.os].filter(Boolean).join(' · ') || 'Unavailable'}</dd></div>
+          <div><dt class="text-[11.5px] text-faint">Ollama</dt><dd class="num">{config.ollama_version ?? 'Unavailable'}</dd></div>
+        </dl>
+      </details>
+    {/if}
+
     <h2 class="mb-3 text-lg font-semibold">Matched workload</h2>
     <div class="mb-8 grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
       {#each runs as r, i}
@@ -167,6 +209,16 @@
               <meter min="0" max="10" value={r.judge_mean} aria-label="Average judge rating"></meter>
             </div>
           {/if}
+          {#if r.slices}
+            <dl class="mt-4 grid gap-1.5 text-[13px]" aria-label="Passed by task type">
+              {#each Object.entries(r.slices) as [key, item]}
+                {@const s = item as any}
+                <div class="grid grid-cols-[minmax(0,1fr)_4rem_auto] items-center gap-2.5"><dt class="truncate text-muted">{slice(key)}</dt>
+                  <dd class="h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden="true"><div class="h-full rounded-full bg-(--hue)" style:width={percent(s.passed / Math.max(1, s.attempted))}></div></dd>
+                  <dd class="num text-right">{s.passed}/{s.attempted}</dd></div>
+              {/each}
+            </dl>
+          {/if}
           <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
             {#each stats(r) as [label, value]}<div><dt class="text-[11.5px] text-faint">{label}</dt><dd class="num font-medium {value === 'N/A' || value === 'Unavailable' ? 'text-faint' : ''}">{value}</dd></div>{/each}
           </dl>
@@ -182,6 +234,22 @@
             <div class="rounded-xl border border-line p-3 text-[13.5px]">
               <p class="flex flex-wrap items-center gap-2 font-medium">{name(pair.first)} <span class="text-faint">vs</span> {name(pair.second)}<span class="chip ml-auto {found ? 'chip-accent' : ''}">Adjusted p = <span class="num">{pair.holm_p.toFixed(3)}</span></span></p>
               <p class="mt-1 text-muted">Only the first passed {pair.first_only} cases. Only the second passed {pair.second_only}. {found ? 'A difference was detected on these cases.' : 'Insufficient evidence of a difference.'}</p>
+              {#if pair.disagreements?.length}
+                <div class="mt-3 overflow-x-auto">
+                  <table class="w-full min-w-[30rem] text-left text-[13px]" aria-label="Cases where {name(pair.first)} and {name(pair.second)} disagreed">
+                    <thead><tr class="eyebrow border-b border-line [&>th]:px-2 [&>th]:pb-1.5 [&>th]:font-medium"><th>Case</th><th>Task type</th><th>{name(pair.first)}</th><th>{name(pair.second)}</th></tr></thead>
+                    <tbody>
+                      {#each pair.disagreements as d}
+                        <tr class="border-b border-line last:border-0 [&>td]:px-2 [&>td]:py-1.5">
+                          <td><button class="num underline decoration-line-strong underline-offset-2 hover:text-accent-text" onclick={() => inspect(d.case_id)}>{d.case_id}</button></td>
+                          <td class="text-muted">{slice(d.task_type)}</td>
+                          {#each [d.first, d.second] as side}<td class={side.passed ? 'text-good' : 'text-bad'}>{side.passed ? 'Pass' : 'Miss · ' + reason(side.reason)}</td>{/each}
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                </div>
+              {:else if pair.disagreements}<p class="mt-2 text-[13px] text-faint">The models agreed on every case.</p>{/if}
             </div>
           {/each}
         </div>
@@ -196,7 +264,7 @@
         <button class="btn btn-sm btn-icon" aria-label="Next case" disabled={studio.caseIndex >= cases.length - 1} onclick={() => studio.caseIndex++}><ChevronRight size={15} aria-hidden="true" /></button>
       </div>
       <div class="card mb-3 p-5">
-        <p class="eyebrow mb-1.5">Input</p><p class="whitespace-pre-wrap text-[14.5px]">{current.input}</p>
+        <p class="eyebrow mb-1.5">Input{#if current.task_type} · {slice(current.task_type)}{/if}</p><p class="max-h-80 overflow-y-auto whitespace-pre-wrap text-[14.5px] {frozen ? 'num text-[12.5px]' : ''}">{current.input}</p>
         <p class="eyebrow mb-1.5 mt-4">Expected</p><pre class="num rounded-xl bg-sunken/70 p-3 text-[13px]">Expected: {JSON.stringify(current.expected)}</pre>
       </div>
       <div class="grid gap-3 lg:grid-cols-2">
@@ -204,8 +272,8 @@
           {@const row = r.results[studio.caseIndex]}
           <article class="card hue-{studio.hue(r.model_id, i)} p-5">
             <p class="mb-2 flex items-center gap-2 text-sm font-semibold"><i class="dot" aria-hidden="true"></i><span class="truncate">{name(r.model_id)}</span>
-              <span class="chip ml-auto {row.passed ? 'chip-accent' : '!border-bad/30 !bg-bad-soft !text-bad'}">{#if row.passed}<CircleCheck size={12} aria-hidden="true" />Pass{:else}<CircleX size={12} aria-hidden="true" />Miss{/if}</span></p>
-            <pre class="text-[14.5px] leading-relaxed">{row.output || row.reason}</pre>
+              <span class="chip ml-auto {row.passed ? 'chip-accent' : '!border-bad/30 !bg-bad-soft !text-bad'}">{#if row.passed}<CircleCheck size={12} aria-hidden="true" />Pass{:else}<CircleX size={12} aria-hidden="true" />Miss · {reason(row.reason)}{/if}</span></p>
+            <pre class="max-h-[28rem] overflow-y-auto text-[14.5px] leading-relaxed">{row.output || (row.error ? reason(row.reason) + ': ' + row.error : reason(row.reason))}</pre>
             {#if row.judge}
               <div class="mt-3 border-t border-line pt-3"><p class="flex items-center gap-2.5 text-sm"><ScoreRing score={row.judge.score} size={36} /><strong>Judge · <span class="num">{row.judge.score}/10</span></strong></p>
                 <p class="mt-2 text-sm text-muted">{row.judge.reason}</p><Rubric judge={row.judge} /></div>
