@@ -13,7 +13,7 @@
   const name = (id: string) => studio.name(id)
   const fixture = (workflowId: string, turnIndex: number) =>
     meta.workflows?.find((w: any) => w.workflow_id === workflowId)?.turns?.[turnIndex]
-  const REASONS: Record<string, string> = { checked: 'Checked', truncated: 'Answer cut off at the output limit', timeout: 'Timed out', inference_error: 'Model error' }
+  const REASONS: Record<string, string> = { checked: 'Answered and checked', truncated: 'Answer cut off at the output limit', timeout: 'Timed out', inference_error: 'Model error' }
   const show = (value: unknown) => (value === undefined ? 'missing' : JSON.stringify(value))
 
   /** Every failed turn in display order, for previous/next navigation. */
@@ -67,8 +67,9 @@
         <div class="flex items-end gap-1.5" role="img" aria-label="First failures: {Array.from({ length: turnCount }, (_, k) => `turn ${k + 1}: ${s.first_failure_by_turn?.[k + 1] ?? 0}`).join(', ')}">
           {#each Array.from({ length: turnCount }, (_, k) => k + 1) as k}
             {@const n = s.first_failure_by_turn?.[k] ?? 0}
+            {@const most = Math.max(1, ...Object.values(s.first_failure_by_turn ?? {}).map(Number))}
             <div class="flex flex-1 flex-col items-center gap-1">
-              <div class="flex h-10 w-full items-end rounded-md bg-sunken"><div class="w-full rounded-md bg-bad/70" style:height="{s.workflows ? (n / s.workflows) * 100 : 0}%"></div></div>
+              <div class="flex h-10 w-full items-end rounded-md bg-sunken"><div class="w-full rounded-md bg-bad/70" style:height="{(n / most) * 100}%"></div></div>
               <span class="num text-[11px] text-muted">T{k} · {n}</span>
             </div>
           {/each}
@@ -93,8 +94,32 @@
   </p>
 {/if}
 
+{#snippet turnButtons(m: number, wi: number, label: string)}
+  {@const row = runs[m].workflows[wi]}
+  <div class="flex gap-1" role="group" aria-label={label}>
+    {#each row.turns as t, ti}
+      {@const on = current?.m === m && current?.wi === wi && current?.ti === ti}
+      <button class="num grid h-8 min-w-9 place-items-center rounded-lg border px-1.5 text-[12px] font-semibold transition-colors
+        {t.passed ? 'border-good/40 bg-good/10 text-good' : 'border-bad/50 bg-bad-soft text-bad'} {on ? 'ring-2 ring-accent-text ring-offset-1 ring-offset-surface' : ''}"
+        aria-pressed={on} aria-label="{name(runs[m].model_id)}, {row.title}, turn {ti + 1}: {t.passed ? 'passed' : 'failed'}" onclick={() => pick(m, wi, ti)}>T{ti + 1}</button>
+    {/each}
+  </div>
+  <p class="mt-1 text-[11.5px] {row.passed ? 'text-good' : 'text-bad'}">{row.passed ? 'Completed' : `First failure: turn ${row.first_failed_index} · ${row.first_failed_check}`}</p>
+{/snippet}
+
 <h2 class="mb-3 text-lg font-semibold">Turn by turn</h2>
-<div class="card mb-3 overflow-x-auto">
+<ul class="replay-list card mb-3 divide-y divide-line sm:hidden" aria-label="Turn results by workflow">
+  {#each runs[0]?.workflows ?? [] as w, wi}
+    <li class="grid gap-2.5 p-4">
+      <p><span class="block font-medium">{w.title}</span><span class="num block text-[11.5px] text-faint">{w.workflow_id} · v{w.version}</span></p>
+      {#each runs as r, m}
+        <div class="hue-{studio.hue(r.model_id, m)}"><p class="mb-1 flex items-center gap-1.5 text-[12px] text-muted"><i class="dot !size-1.5 !shadow-none" aria-hidden="true"></i>{name(r.model_id)}</p>
+          {@render turnButtons(m, wi, `${name(r.model_id)} · ${w.title}`)}</div>
+      {/each}
+    </li>
+  {/each}
+</ul>
+<div class="card mb-3 hidden overflow-x-auto sm:block">
   <table class="w-full min-w-[34rem] text-left text-[13px]" aria-label="Turn results by workflow and model">
     <thead><tr class="eyebrow border-b border-line [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium"><th>Workflow</th>{#each runs as r}<th>{name(r.model_id)}</th>{/each}</tr></thead>
     <tbody>
@@ -102,18 +127,7 @@
         <tr class="border-b border-line last:border-0 [&>td]:px-3 [&>td]:py-2.5 [&>td]:align-top">
           <td class="min-w-40"><span class="block font-medium">{w.title}</span><span class="num block text-[11.5px] text-faint">{w.workflow_id} · v{w.version}</span></td>
           {#each runs as r, m}
-            {@const row = r.workflows[wi]}
-            <td>
-              <div class="flex gap-1" role="group" aria-label="{name(r.model_id)} · {w.title}">
-                {#each row.turns as t, ti}
-                  {@const on = current?.m === m && current?.wi === wi && current?.ti === ti}
-                  <button class="num grid h-8 min-w-9 place-items-center rounded-lg border px-1.5 text-[12px] font-semibold transition-colors
-                    {t.passed ? 'border-good/40 bg-good/10 text-good' : 'border-bad/50 bg-bad-soft text-bad'} {on ? 'ring-2 ring-accent-text ring-offset-1 ring-offset-surface' : ''}"
-                    aria-pressed={on} aria-label="{name(r.model_id)}, {w.title}, turn {ti + 1}: {t.passed ? 'passed' : 'failed'}" onclick={() => pick(m, wi, ti)}>T{ti + 1}</button>
-                {/each}
-              </div>
-              <p class="mt-1 text-[11.5px] {row.passed ? 'text-good' : 'text-bad'}">{row.passed ? 'Completed' : `First failure: turn ${row.first_failed_index} · ${row.first_failed_check}`}</p>
-            </td>
+            <td>{@render turnButtons(m, wi, `${name(r.model_id)} · ${w.title}`)}</td>
           {/each}
         </tr>
       {/each}

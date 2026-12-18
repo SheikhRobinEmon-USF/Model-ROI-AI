@@ -229,6 +229,56 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='hoc-value-01').click()
     expect(p.locator('#inspect')).to_have_value('0')
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Workflow replay: local only, workflow choice required, failed turns open their exact answer and rule.
+    p.route('**/studio/workflows',lambda r:r.fulfill(json=dict(set_id='workflow-replay',set_version='workflows-v1',set_sha256='9'*64,
+        frozen_on='2026-12-18',evidence_label='Synthetic development workflows',workflows=[
+            dict(workflow_id='invoice-correction',version=1,title='Invoice extraction, correction and summary',domain='AP',description='x',turns=3,checks=9),
+            dict(workflow_id='reference-recall',version=1,title='Reference recall after a detour',domain='Memory',description='x',turns=3,checks=3)])))
+    def turn(wid,i,passed,check='total'):
+        return dict(turn_id=f'{wid}/t{i}',index=i,passed=passed,failed_check=None if passed else check,reason='checked',status='completed',
+                    output='{"total_usd": 1428.5}' if not passed else '{}',response_sha256='e'*64,latency_ms=800,context_turns=i-1,context_characters=0,json_fenced=False,
+                    checks=[dict(check_id=check,rule='equals',path='total_usd',expected=1248.5,actual=1248.5 if passed else 1428.5,missing=False,passed=passed,required=True)])
+    def flow(wid,title,fails):
+        turns=[turn(wid,i,i not in fails) for i in (1,2,3)]
+        first=next((t for t in turns if not t['passed']),None)
+        return dict(workflow_id=wid,version=1,title=title,passed=first is None,first_failed_turn=first and first['turn_id'],
+                    first_failed_index=first and first['index'],first_failed_check=first and first['failed_check'],final_turn_passed=turns[-1]['passed'],turns=turns)
+    def replay_run(model,fails):
+        flows=[flow('invoice-correction','Invoice extraction, correction and summary',fails),flow('reference-recall','Reference recall after a detour',set())]
+        done=sum(f['passed'] for f in flows)
+        return dict(model_id=model,workflows=flows,settings=dict(temperature=0,seed=7,num_ctx=8192),memory_budget=dict(turns=12,characters=8000,tokens=8192),
+                    summary=dict(workflows=2,completed=done,completion_rate=done/2,wilson_95=[0.1,0.9],turns=6,turns_passed=6-len(fails),final_turn_passed=2,
+                                 hidden_failures=sum(not f['passed'] and f['final_turn_passed'] for f in flows),first_failure_by_turn={'1':1} if fails else {},median_turn_ms=800,p95_turn_ms=900))
+    replay_report=dict(run_id='replay-1',started_at='2026-12-18T00:00:00Z',model_id='qwen3:4b / gemma4:e4b',evidence_type='workflow_replay',
+        runs=[replay_run('qwen3:4b',set()),replay_run('gemma4:e4b',{1})],pairs=[],
+        replay=dict(set_id='workflow-replay',set_version='workflows-v1',set_sha256='9'*64,frozen_on='2026-12-18',evidence_label='Synthetic development workflows',
+            system_sha256='8'*64,judge=None,reasoning_stored=False,workflows=[dict(workflow_id='invoice-correction',version=1,title='Invoice',
+            turns=[dict(turn_id='invoice-correction/t1',user='Extract the invoice.',checks=[])])]),
+        run_config=dict(models=[]),comparison_summary=dict(model='computed',text='gemma4:e4b completed 1 of 2 workflows.'))
+    replay_sent=[]
+    def live_replay(route):
+        replay_sent.append(route.request.post_data_json)
+        route.fulfill(content_type='application/x-ndjson',body=json.dumps(dict(event='complete',report=replay_report))+'\n')
+    p.route('**/studio/live/replay',live_replay)
+    p.get_by_role('button',name='Benchmark').click()
+    p.get_by_label('Evaluation set').select_option('workflow_replay')
+    p.get_by_text('Reference recall after a detour').wait_for()
+    assert p.get_by_role('button',name='Hosted').is_disabled() and p.get_by_label('Task category').count()==0
+    replay_button=p.get_by_role('button',name='Replay workflows')
+    p.get_by_role('button',name='Clear').click()
+    assert replay_button.is_disabled()
+    expect(p.get_by_role('status').filter(has_text='Choose at least one workflow')).to_be_visible()
+    p.get_by_role('checkbox',name='Invoice extraction, correction and summary').check()
+    replay_button.click()
+    expect(p.get_by_role('region',name='Replay summary')).to_contain_text('completed 1 of 2')
+    assert replay_sent[0]==dict(models=['qwen3:4b','gemma4:e4b'],hosted_judge=False,workflow_ids=['invoice-correction'])
+    detail=p.get_by_role('region',name='Turn detail')
+    expect(detail).to_contain_text('turn 1')
+    expect(detail.get_by_text('first failed rule')).to_be_visible()
+    expect(detail).to_contain_text('1428.5')
+    p.get_by_role('button',name='Qwen3 4B, Reference recall after a detour, turn 2: passed').click()
+    expect(detail).to_contain_text('Reference recall after a detour · turn 2 · Qwen3 4B')
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     print('Regressions verified')
     p.close()
