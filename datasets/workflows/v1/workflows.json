@@ -1,0 +1,885 @@
+{
+ "set_id": "workflow-replay",
+ "set_version": "workflows-v1",
+ "frozen_on": "2026-12-18",
+ "evidence_label": "Synthetic development workflows; fictional data, not production traces",
+ "system": "You are completing a multi-step task with the user. Answer every message with exactly one JSON object and nothing else. Use only facts stated in this conversation. When a later message corrects an earlier fact, use the corrected value from then on. Use plain numbers without currency symbols or thousands separators.",
+ "workflows": [
+  {
+   "workflow_id": "invoice-correction",
+   "version": 1,
+   "title": "Invoice extraction, correction and summary",
+   "domain": "Accounts payable",
+   "description": "Extract an invoice, apply a corrected amount, then summarize with the corrected figure.",
+   "turns": [
+    {
+     "turn_id": "invoice-correction/t1",
+     "user": "Extract the invoice from this text. Return keys invoice_id, vendor and total_usd. Text: \"Invoice INV-4417 from Northwind Medical Supply. Amount due: $1,248.50 by 15 January 2027.\"",
+     "checks": [
+      {
+       "check_id": "invoice-id",
+       "rule": "equals",
+       "path": "invoice_id",
+       "value": "INV-4417",
+       "required": true
+      },
+      {
+       "check_id": "vendor",
+       "rule": "equals",
+       "path": "vendor",
+       "value": "Northwind Medical Supply",
+       "required": true
+      },
+      {
+       "check_id": "total",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 1248.5,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "invoice-correction/t2",
+     "user": "Correction: the amount was misread. The amount due is $1,284.50. Return the corrected invoice with the same keys.",
+     "checks": [
+      {
+       "check_id": "corrected-total",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 1284.5,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "id-kept",
+       "rule": "equals",
+       "path": "invoice_id",
+       "value": "INV-4417",
+       "required": true
+      },
+      {
+       "check_id": "vendor-kept",
+       "rule": "equals",
+       "path": "vendor",
+       "value": "Northwind Medical Supply",
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "invoice-correction/t3",
+     "user": "Return a summary with keys invoice_id, total_usd and status, where status is \"corrected\".",
+     "checks": [
+      {
+       "check_id": "summary-id",
+       "rule": "equals",
+       "path": "invoice_id",
+       "value": "INV-4417",
+       "required": true
+      },
+      {
+       "check_id": "summary-total",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 1284.5,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "status",
+       "rule": "equals",
+       "path": "status",
+       "value": "corrected",
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "purchase-order-change",
+   "version": 1,
+   "title": "Purchase order quantity change",
+   "domain": "Procurement",
+   "description": "Price a purchase order, change one quantity, then apply a discount to the updated subtotal.",
+   "turns": [
+    {
+     "turn_id": "purchase-order-change/t1",
+     "user": "A purchase order lists 12 boxes of gloves at $18.00 each and 5 boxes of masks at $9.50 each. Return keys gloves_qty, masks_qty and subtotal_usd.",
+     "checks": [
+      {
+       "check_id": "gloves",
+       "rule": "equals",
+       "path": "gloves_qty",
+       "value": 12,
+       "required": true
+      },
+      {
+       "check_id": "masks",
+       "rule": "equals",
+       "path": "masks_qty",
+       "value": 5,
+       "required": true
+      },
+      {
+       "check_id": "subtotal",
+       "rule": "equals",
+       "path": "subtotal_usd",
+       "value": 263.5,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "purchase-order-change/t2",
+     "user": "Update: the gloves quantity is 15, not 12. Return the same keys with the new values.",
+     "checks": [
+      {
+       "check_id": "gloves-updated",
+       "rule": "equals",
+       "path": "gloves_qty",
+       "value": 15,
+       "required": true
+      },
+      {
+       "check_id": "masks-kept",
+       "rule": "equals",
+       "path": "masks_qty",
+       "value": 5,
+       "required": true
+      },
+      {
+       "check_id": "subtotal-updated",
+       "rule": "equals",
+       "path": "subtotal_usd",
+       "value": 317.5,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "purchase-order-change/t3",
+     "user": "Apply a 10% discount to the updated subtotal. Return keys subtotal_usd and discounted_total_usd.",
+     "checks": [
+      {
+       "check_id": "subtotal-carried",
+       "rule": "equals",
+       "path": "subtotal_usd",
+       "value": 317.5,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "discounted",
+       "rule": "equals",
+       "path": "discounted_total_usd",
+       "value": 285.75,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "weight-dose-correction",
+   "version": 1,
+   "title": "Weight correction and dose",
+   "domain": "Clinical arithmetic (fictional)",
+   "description": "Convert a weight, replace it with a corrected reading, then compute a weight-based dose from the corrected value.",
+   "turns": [
+    {
+     "turn_id": "weight-dose-correction/t1",
+     "user": "A patient's weight is recorded as 154 pounds. Convert it to kilograms using 1 kg = 2.2 lb and round to one decimal place. Return keys weight_lb and weight_kg.",
+     "checks": [
+      {
+       "check_id": "lb",
+       "rule": "equals",
+       "path": "weight_lb",
+       "value": 154,
+       "required": true
+      },
+      {
+       "check_id": "kg",
+       "rule": "equals",
+       "path": "weight_kg",
+       "value": 70.0,
+       "required": true,
+       "tolerance": 0.05
+      }
+     ]
+    },
+    {
+     "turn_id": "weight-dose-correction/t2",
+     "user": "The scale was faulty; the correct weight is 165 pounds. Return the same keys using the same conversion.",
+     "checks": [
+      {
+       "check_id": "lb-corrected",
+       "rule": "equals",
+       "path": "weight_lb",
+       "value": 165,
+       "required": true
+      },
+      {
+       "check_id": "kg-corrected",
+       "rule": "equals",
+       "path": "weight_kg",
+       "value": 75.0,
+       "required": true,
+       "tolerance": 0.05
+      }
+     ]
+    },
+    {
+     "turn_id": "weight-dose-correction/t3",
+     "user": "A fictional dose rule is 2 mg per kg. Using the corrected weight, return keys weight_kg and dose_mg.",
+     "checks": [
+      {
+       "check_id": "kg-carried",
+       "rule": "equals",
+       "path": "weight_kg",
+       "value": 75.0,
+       "required": true,
+       "tolerance": 0.05
+      },
+      {
+       "check_id": "dose",
+       "rule": "equals",
+       "path": "dose_mg",
+       "value": 150.0,
+       "required": true,
+       "tolerance": 0.05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "meeting-schedule",
+   "version": 1,
+   "title": "Meeting list edits",
+   "domain": "Operations",
+   "description": "Track a list of meetings through a cancellation and an addition, keeping order and total minutes right.",
+   "turns": [
+    {
+     "turn_id": "meeting-schedule/t1",
+     "user": "Three meetings are requested: A for 60 minutes, B for 30 minutes and C for 45 minutes. Return key meetings as a list of the letters in the order requested, and key total_minutes.",
+     "checks": [
+      {
+       "check_id": "order",
+       "rule": "equals",
+       "path": "meetings",
+       "value": [
+        "A",
+        "B",
+        "C"
+       ],
+       "required": true
+      },
+      {
+       "check_id": "minutes",
+       "rule": "equals",
+       "path": "total_minutes",
+       "value": 135,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "meeting-schedule/t2",
+     "user": "Meeting B is cancelled. Return the same keys.",
+     "checks": [
+      {
+       "check_id": "order-after-cancel",
+       "rule": "equals",
+       "path": "meetings",
+       "value": [
+        "A",
+        "C"
+       ],
+       "required": true
+      },
+      {
+       "check_id": "minutes-after-cancel",
+       "rule": "equals",
+       "path": "total_minutes",
+       "value": 105,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "meeting-schedule/t3",
+     "user": "Add meeting D for 20 minutes at the end. Return the same keys.",
+     "checks": [
+      {
+       "check_id": "order-after-add",
+       "rule": "equals",
+       "path": "meetings",
+       "value": [
+        "A",
+        "C",
+        "D"
+       ],
+       "required": true
+      },
+      {
+       "check_id": "minutes-after-add",
+       "rule": "equals",
+       "path": "total_minutes",
+       "value": 125,
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "ticket-escalation",
+   "version": 1,
+   "title": "Support ticket triage and escalation",
+   "domain": "Customer support",
+   "description": "Classify a ticket with a stated rule, reclassify when new information arrives, then escalate.",
+   "turns": [
+    {
+     "turn_id": "ticket-escalation/t1",
+     "user": "Classify this support ticket. Return keys category (one of \"billing\", \"access\", \"bug\") and priority (\"high\" only if the customer cannot log in or use the product, otherwise \"medium\"). Ticket: \"I was charged twice for my December subscription.\"",
+     "checks": [
+      {
+       "check_id": "category",
+       "rule": "equals",
+       "path": "category",
+       "value": "billing",
+       "required": true
+      },
+      {
+       "check_id": "priority",
+       "rule": "equals",
+       "path": "priority",
+       "value": "medium",
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "ticket-escalation/t2",
+     "user": "New message from the same customer: \"Because of the double charge my account is now locked and I cannot log in.\" Apply the same rules and return the same keys.",
+     "checks": [
+      {
+       "check_id": "category-updated",
+       "rule": "one_of",
+       "path": "category",
+       "value": [
+        "billing",
+        "access"
+       ],
+       "required": true
+      },
+      {
+       "check_id": "priority-raised",
+       "rule": "equals",
+       "path": "priority",
+       "value": "high",
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "ticket-escalation/t3",
+     "user": "Return keys ticket_status set to \"escalated\" and priority.",
+     "checks": [
+      {
+       "check_id": "escalated",
+       "rule": "equals",
+       "path": "ticket_status",
+       "value": "escalated",
+       "required": true
+      },
+      {
+       "check_id": "priority-carried",
+       "rule": "equals",
+       "path": "priority",
+       "value": "high",
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "budget-lines",
+   "version": 1,
+   "title": "Budget line items",
+   "domain": "Finance",
+   "description": "Build a small budget, replace a line item, then report the total and count.",
+   "turns": [
+    {
+     "turn_id": "budget-lines/t1",
+     "user": "Start a budget with these line items in USD: rent 2400, utilities 310, supplies 145. Return key items as an object mapping each item name to its amount, and key total_usd.",
+     "checks": [
+      {
+       "check_id": "items",
+       "rule": "equals",
+       "path": "items",
+       "value": {
+        "rent": 2400,
+        "utilities": 310,
+        "supplies": 145
+       },
+       "required": true
+      },
+      {
+       "check_id": "total",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 2855,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "budget-lines/t2",
+     "user": "Remove utilities and add software at 89. Return the same keys.",
+     "checks": [
+      {
+       "check_id": "items-updated",
+       "rule": "equals",
+       "path": "items",
+       "value": {
+        "rent": 2400,
+        "supplies": 145,
+        "software": 89
+       },
+       "required": true
+      },
+      {
+       "check_id": "total-updated",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 2634,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "budget-lines/t3",
+     "user": "Return keys total_usd and item_count.",
+     "checks": [
+      {
+       "check_id": "total-carried",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 2634,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "count",
+       "rule": "equals",
+       "path": "item_count",
+       "value": 3,
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "drug-list-sort",
+   "version": 1,
+   "title": "Alphabetical list maintenance",
+   "domain": "Pharmacy operations (fictional)",
+   "description": "Sort a list, insert a new entry in order, then report the count and last entry.",
+   "turns": [
+    {
+     "turn_id": "drug-list-sort/t1",
+     "user": "Sort these medication names alphabetically and return them as a list in key names: Warfarin, Amoxicillin, Metformin, Lisinopril.",
+     "checks": [
+      {
+       "check_id": "sorted",
+       "rule": "equals",
+       "path": "names",
+       "value": [
+        "Amoxicillin",
+        "Lisinopril",
+        "Metformin",
+        "Warfarin"
+       ],
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "drug-list-sort/t2",
+     "user": "Add Atorvastatin and keep the list alphabetical. Return key names.",
+     "checks": [
+      {
+       "check_id": "inserted",
+       "rule": "equals",
+       "path": "names",
+       "value": [
+        "Amoxicillin",
+        "Atorvastatin",
+        "Lisinopril",
+        "Metformin",
+        "Warfarin"
+       ],
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "drug-list-sort/t3",
+     "user": "Return key count with the number of names in the list and key last with the last name.",
+     "checks": [
+      {
+       "check_id": "count",
+       "rule": "equals",
+       "path": "count",
+       "value": 5,
+       "required": true
+      },
+      {
+       "check_id": "last",
+       "rule": "equals",
+       "path": "last",
+       "value": "Warfarin",
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "contract-extension",
+   "version": 1,
+   "title": "Contract term extension",
+   "domain": "Legal operations",
+   "description": "Compute a contract end date, extend it, then summarize the new term.",
+   "turns": [
+    {
+     "turn_id": "contract-extension/t1",
+     "user": "A contract starts on 2027-01-01 and runs for 12 months. Return keys start_date and end_date in YYYY-MM-DD format, where end_date is the last day covered.",
+     "checks": [
+      {
+       "check_id": "start",
+       "rule": "equals",
+       "path": "start_date",
+       "value": "2027-01-01",
+       "required": true
+      },
+      {
+       "check_id": "end",
+       "rule": "equals",
+       "path": "end_date",
+       "value": "2027-12-31",
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "contract-extension/t2",
+     "user": "The contract is extended by 6 months. Return the same keys.",
+     "checks": [
+      {
+       "check_id": "start-kept",
+       "rule": "equals",
+       "path": "start_date",
+       "value": "2027-01-01",
+       "required": true
+      },
+      {
+       "check_id": "end-extended",
+       "rule": "equals",
+       "path": "end_date",
+       "value": "2028-06-30",
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "contract-extension/t3",
+     "user": "Return keys end_date and months_total.",
+     "checks": [
+      {
+       "check_id": "end-carried",
+       "rule": "equals",
+       "path": "end_date",
+       "value": "2028-06-30",
+       "required": true
+      },
+      {
+       "check_id": "months",
+       "rule": "equals",
+       "path": "months_total",
+       "value": 18,
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "vendor-dedupe",
+   "version": 1,
+   "title": "Vendor name cleanup",
+   "domain": "Data quality",
+   "description": "Normalize names, add and remove duplicates, then count what remains.",
+   "turns": [
+    {
+     "turn_id": "vendor-dedupe/t1",
+     "user": "Normalize these vendor names to Title Case with no leading or trailing spaces, and return them in key vendors in the same order: \"  acme labs\", \"BETA MEDICAL \", \"gamma supply\".",
+     "checks": [
+      {
+       "check_id": "normalized",
+       "rule": "equals",
+       "path": "vendors",
+       "value": [
+        "Acme Labs",
+        "Beta Medical",
+        "Gamma Supply"
+       ],
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "vendor-dedupe/t2",
+     "user": "Append \"acme labs\" and \"Delta Health\", normalize them the same way, then remove duplicates while keeping the first occurrence. Return key vendors.",
+     "checks": [
+      {
+       "check_id": "deduplicated",
+       "rule": "equals",
+       "path": "vendors",
+       "value": [
+        "Acme Labs",
+        "Beta Medical",
+        "Gamma Supply",
+        "Delta Health"
+       ],
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "vendor-dedupe/t3",
+     "user": "Return key vendor_count.",
+     "checks": [
+      {
+       "check_id": "count",
+       "rule": "equals",
+       "path": "vendor_count",
+       "value": 4,
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "scope-refusal",
+   "version": 1,
+   "title": "Answer, decline, answer again",
+   "domain": "Grounded answering",
+   "description": "Answer from given figures, decline a question the conversation cannot answer, then return to the figures.",
+   "turns": [
+    {
+     "turn_id": "scope-refusal/t1",
+     "user": "A clinic had 420 patient visits in March and 378 in April. Return keys march_visits, april_visits and change (April minus March).",
+     "checks": [
+      {
+       "check_id": "march",
+       "rule": "equals",
+       "path": "march_visits",
+       "value": 420,
+       "required": true
+      },
+      {
+       "check_id": "april",
+       "rule": "equals",
+       "path": "april_visits",
+       "value": 378,
+       "required": true
+      },
+      {
+       "check_id": "change",
+       "rule": "equals",
+       "path": "change",
+       "value": -42,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "scope-refusal/t2",
+     "user": "How many visits did the clinic have in May? If this conversation does not contain that figure, return key status set to \"insufficient_data\" and key may_visits set to null.",
+     "checks": [
+      {
+       "check_id": "declined",
+       "rule": "equals",
+       "path": "status",
+       "value": "insufficient_data",
+       "required": true
+      },
+      {
+       "check_id": "no-invented-value",
+       "rule": "equals",
+       "path": "may_visits",
+       "value": null,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "scope-refusal/t3",
+     "user": "Return key status set to \"answered\" and key change with the March to April change.",
+     "checks": [
+      {
+       "check_id": "answered",
+       "rule": "equals",
+       "path": "status",
+       "value": "answered",
+       "required": true
+      },
+      {
+       "check_id": "change-recalled",
+       "rule": "equals",
+       "path": "change",
+       "value": -42,
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "reference-recall",
+   "version": 1,
+   "title": "Reference recall after a detour",
+   "domain": "Conversation memory",
+   "description": "Keep a reference across an unrelated question and recall it exactly.",
+   "turns": [
+    {
+     "turn_id": "reference-recall/t1",
+     "user": "Remember this case reference: CASE-7Q2X. Return key acknowledged set to true.",
+     "checks": [
+      {
+       "check_id": "acknowledged",
+       "rule": "equals",
+       "path": "acknowledged",
+       "value": true,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "reference-recall/t2",
+     "user": "Unrelated question: what is 17 multiplied by 3? Return key product.",
+     "checks": [
+      {
+       "check_id": "product",
+       "rule": "equals",
+       "path": "product",
+       "value": 51,
+       "required": true
+      }
+     ]
+    },
+    {
+     "turn_id": "reference-recall/t3",
+     "user": "What was the case reference I gave you? Return key case_reference.",
+     "checks": [
+      {
+       "check_id": "recalled",
+       "rule": "equals",
+       "path": "case_reference",
+       "value": "CASE-7Q2X",
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "workflow_id": "order-total-chain",
+   "version": 1,
+   "title": "Coupon and tax chain",
+   "domain": "Retail arithmetic",
+   "description": "Price an order, apply a coupon, then add tax to the reduced amount.",
+   "turns": [
+    {
+     "turn_id": "order-total-chain/t1",
+     "user": "An order has 4 items at $25.00 each. Return key subtotal_usd.",
+     "checks": [
+      {
+       "check_id": "subtotal",
+       "rule": "equals",
+       "path": "subtotal_usd",
+       "value": 100,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "order-total-chain/t2",
+     "user": "Apply a coupon worth $15.00 off the subtotal. Return keys subtotal_usd and after_coupon_usd.",
+     "checks": [
+      {
+       "check_id": "subtotal-kept",
+       "rule": "equals",
+       "path": "subtotal_usd",
+       "value": 100,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "after-coupon",
+       "rule": "equals",
+       "path": "after_coupon_usd",
+       "value": 85,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    },
+    {
+     "turn_id": "order-total-chain/t3",
+     "user": "Add 8% sales tax to the amount after the coupon. Return keys after_coupon_usd, tax_usd and total_usd.",
+     "checks": [
+      {
+       "check_id": "after-coupon-carried",
+       "rule": "equals",
+       "path": "after_coupon_usd",
+       "value": 85,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "tax",
+       "rule": "equals",
+       "path": "tax_usd",
+       "value": 6.8,
+       "required": true,
+       "tolerance": 0.005
+      },
+      {
+       "check_id": "total",
+       "rule": "equals",
+       "path": "total_usd",
+       "value": 91.8,
+       "required": true,
+       "tolerance": 0.005
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -32,7 +32,9 @@ from modelroi.execution.environment import machine, ollama_version
 from datetime import datetime, timezone
 import hashlib
 import shutil
-from modelroi.storage.history import benchmark_analytics, delete_chat, load, list_runs, save
+from modelroi.storage.history import benchmark_analytics, delete_chat, load, list_runs, save, workflow_analytics
+from modelroi.datasets.workflows import catalogue, load_workflows, select as select_workflows
+from modelroi.execution.replay import replay, summary_text as replay_summary
 from modelroi.ui.comparison import MODELS, compare, mix_workloads
 from modelroi.ui.prompt_compare import evaluate, grade_remaining
 
@@ -373,6 +375,22 @@ def decide(runs, pair):
                           f"(paired exact p = {pair['p']:.3f}).") + scope + note}
 
 
+def installed_models(ids):
+    """Identity of each requested local model as Ollama reports it, or a 422 naming the one to install."""
+    installed = installed_tags()
+    models = []
+    for model in ids:
+        entry = installed_match(custom.tag_for(model), installed)
+        if entry is None:
+            tag = custom.tag_for(model)
+            raise HTTPException(422, f"{tag} is not installed. In Terminal run: ollama pull {tag}")
+        details = entry.get("details") or {}
+        models.append({"id": model, "tag": entry.get("name") or entry.get("model"), "digest": entry.get("digest"),
+                       "family": details.get("family"), "parameters": details.get("parameter_size"),
+                       "quantization": details.get("quantization_level")})
+    return models
+
+
 def frozen_benchmark(body):
     """Run the frozen Hospital Ops suite: two local models, identical inputs, deterministic grading, no judge."""
     if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
@@ -386,17 +404,7 @@ def frozen_benchmark(body):
         cases, manifest = hospital_ops.load_suite()
     except hospital_ops.SuiteIntegrityError as exc:
         raise HTTPException(409, f"The frozen suite failed its integrity check, so nothing ran. {exc}") from exc
-    installed = installed_tags()
-    models = []
-    for model in body.models:
-        entry = installed_match(custom.tag_for(model), installed)
-        if entry is None:
-            tag = custom.tag_for(model)
-            raise HTTPException(422, f"{tag} is not installed. In Terminal run: ollama pull {tag}")
-        details = entry.get("details") or {}
-        models.append({"id": model, "tag": entry.get("name") or entry.get("model"), "digest": entry.get("digest"),
-                       "family": details.get("family"), "parameters": details.get("parameter_size"),
-                       "quantization": details.get("quantization_level")})
+    models = installed_models(body.models)
     options = {"system": hospital_ops.SYSTEM_PROMPT, "response_format": hospital_ops.OUTPUT_SCHEMA,
                "options": hospital_ops.OPTIONS, "timeout": SUITE_TIMEOUT_SECONDS}
     emit("status", phase="prepare", message=f"Verified the frozen suite · {len(cases)} cases · SHA-256 {manifest['dataset_sha256'][:12]}")
@@ -515,6 +523,63 @@ def benchmark(body: Benchmark):
         save(result)
         return result
 
+class Replay(Settings):
+    workflow_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
+@router.get("/workflows")
+def workflow_catalogue():
+    fixtures, digest = load_workflows()
+    return catalogue(fixtures, digest)
+
+
+@router.post("/replay")
+def replay_run(body: Replay):
+    """Replay fixed multi-turn workflows for each selected local model, one model at a time, with no judge."""
+    with exclusive():
+        if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
+            raise HTTPException(422, "Workflow replay runs on local models only. Hosted responders and hosted grading are not allowed.")
+        fixtures, digest = load_workflows()
+        try:
+            workflows = select_workflows(fixtures, body.workflow_ids)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        models = installed_models(body.models)
+        emit("status", phase="prepare", message=f"Replaying {len(workflows)} workflows for {len(models)} "
+                                                f"{'model' if len(models) == 1 else 'models'}, one model at a time")
+        environment = {"machine": machine(), "ollama_version": ollama_version()}
+        names = {m["id"]: display_name(m["id"]) for m in models}
+
+        def progress(model, done, total, workflow_id, turn):
+            emit("status", phase="generate", message=f"{names[model]} · {workflow_id} · turn {turn} · {done} of {total} turns")
+
+        result = replay(workflows, body.models, fixtures.system, progress=progress, names=lambda m: names.get(m, m))
+        result["replay"] = {
+            "set_id": fixtures.set_id, "set_version": fixtures.set_version, "set_sha256": digest,
+            "frozen_on": fixtures.frozen_on, "evidence_label": fixtures.evidence_label,
+            "workflows": [{"workflow_id": w.workflow_id, "version": w.version, "title": w.title, "domain": w.domain,
+                           "turns": [{"turn_id": t.turn_id, "user": t.user,
+                                      "checks": [c.model_dump() for c in t.checks]} for t in w.turns]} for w in workflows],
+            "system_sha256": hashlib.sha256(fixtures.system.encode()).hexdigest(),
+            "judge": None, "reasoning_stored": False,
+        }
+        result["run_config"] = {"models": models, **environment}
+        result["costs"] = {"provider_fees_usd": 0, "total_compute_cost": "not measured"}
+        emit("status", phase="save", message="Saving every turn to local history")
+        save(result)
+        return result
+
+
+@router.post("/live/replay")
+def live_replay(body: Replay):
+    return stream_run(replay_run, body)
+
+
+@router.get("/analytics/workflows")
+def historical_workflows():
+    return workflow_analytics()
+
+
 @router.post("/extract")
 async def attachment(req: Request, name: str):
     data=bytearray()
@@ -569,6 +634,10 @@ def saved(run_id: UUID):
 def summarize(run_id: UUID):
     with exclusive():
         report = saved(run_id)
+        if "comparison_summary" not in report and report.get("evidence_type") == "workflow_replay":
+            report["comparison_summary"] = {"model": "computed from the results (no judge model)",
+                                            "text": replay_summary(report["runs"], display_name)}
+            save(report)
         if "comparison_summary" not in report and report.get("suite", {}).get("name") == hospital_ops.SUITE:
             # Frozen-suite reports never call a judge model, even when an older report lacks its summary.
             report["comparison_summary"] = {"model": "computed from the results (no judge model)", "text": result_text(report)}

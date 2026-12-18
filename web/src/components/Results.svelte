@@ -45,6 +45,7 @@
       ...(r.metrics.field_micro_f1 != null ? [[frozen ? 'Answer field F1' : 'Extraction field F1', r.metrics.field_micro_f1.toFixed(3)]] : []),
     ] : []),
   ]
+  import ReplayResults from './ReplayResults.svelte'
 </script>
 
 {#if !report}
@@ -53,6 +54,8 @@
     <h2 class="text-lg font-semibold">No result open yet</h2>
     <p class="mt-1 text-sm text-muted">Run a comparison or open a saved result from History.</p>
   </div>
+{:else if report.evidence_type === 'workflow_replay'}
+  <ReplayResults {report} />
 {:else}
   <div class="toolbar mb-4 flex flex-wrap items-center gap-2">
     <span class="chip">{report.answers ? 'Prompt comparison' : frozen ? 'Frozen suite · ' + report.suite.title : 'Matched workload'}</span>

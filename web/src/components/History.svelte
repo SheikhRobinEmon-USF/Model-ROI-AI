@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartColumn, ChevronRight, FlaskConical, MessageSquare, Search } from '@lucide/svelte'
+  import { ChartColumn, ChevronRight, FlaskConical, MessageSquare, Search, Repeat } from '@lucide/svelte'
   import { fly } from 'svelte/transition'
   import { studio } from '../lib/studio.svelte'
   import { clock, dayLabel, percent, scoreTone, seconds } from '../lib/format'
@@ -49,6 +49,38 @@
   {/if}
 </section>
 
+{#if studio.workflowTrends || studio.history.some((h) => h.suite === 'Workflow replay')}
+  <section class="workflow-trends card mb-6 p-5 sm:p-6" aria-label="Workflow replay trends" in:fly={rise(40)}>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="min-w-0 flex-1 basis-72"><h2 class="flex items-center gap-2 text-lg font-semibold"><Repeat size={17} class="text-accent-text" aria-hidden="true" />Workflow replay trends</h2>
+        <p class="mt-0.5 text-[13px] text-muted">Every saved replay, pooled by model: workflows completed and the turn where unfinished workflows first failed.</p></div>
+      <button class="btn" disabled={!!studio.busy} onclick={studio.loadWorkflowTrends}>{studio.workflowTrends ? 'Refresh replay statistics' : 'Analyze workflow replays'}</button>
+    </div>
+    {#if studio.workflowTrends}
+      {#if studio.workflowTrends.length}
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[36rem] text-left text-sm">
+            <thead><tr class="eyebrow border-b border-line [&>th]:px-2 [&>th]:pb-2 [&>th]:font-medium"><th>Model</th><th>Workflows completed</th><th>Turns passed</th><th>First failure T1 / T2 / T3+</th><th>Median turn</th><th class="text-right">Runs</th></tr></thead>
+            <tbody>
+              {#each studio.workflowTrends as item, i}
+                {@const rate = item.workflows ? item.completed / item.workflows : 0}
+                <tr class="hue-{studio.hue(item.model, i)} border-b border-line last:border-0 [&>td]:px-2 [&>td]:py-3">
+                  <td><span class="flex items-center gap-2 font-medium"><i class="dot" aria-hidden="true"></i>{studio.name(item.model)}</span></td>
+                  <td><div class="flex items-center gap-2.5"><div class="h-1.5 w-20 overflow-hidden rounded-full bg-sunken" aria-hidden="true"><div class="h-full rounded-full bg-(--hue)" style:width={percent(rate)}></div></div><span class="num">{percent(rate)}</span><span class="num text-xs text-faint">{item.completed}/{item.workflows}</span></div></td>
+                  <td class="num">{item.turn_pass_rate == null ? '—' : percent(item.turn_pass_rate)}</td>
+                  <td class="num">{item.first_failure_turn_1} / {item.first_failure_turn_2} / {item.first_failure_turn_3_plus}</td>
+                  <td class="num">{seconds(item.median_turn_ms)}</td>
+                  <td class="num text-right text-muted">{item.runs}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {:else}<p class="mt-4 text-sm text-muted">Replay workflows from Benchmark to see statistics here.</p>{/if}
+    {/if}
+  </section>
+{/if}
+
 <div class="mb-3 flex flex-wrap items-center gap-2.5">
   <div class="inline-flex rounded-xl border border-line bg-sunken p-0.5" role="tablist" aria-label="Filter runs">
     {#each kinds as k}<button role="tab" aria-selected={kind === k} class="h-8 rounded-[0.6rem] px-3 text-[13px] font-medium text-muted transition-colors aria-selected:bg-raised aria-selected:text-text aria-selected:shadow-card" onclick={() => (kind = k)}>{k}</button>{/each}
@@ -68,7 +100,7 @@
         <span class="grid size-9 shrink-0 place-items-center rounded-xl {h.title ? 'bg-accent-soft text-accent-text' : 'bg-sunken text-muted'}">{#if h.title}<MessageSquare size={15} aria-hidden="true" />{:else}<FlaskConical size={15} aria-hidden="true" />{/if}</span>
         <span class="min-w-0 flex-1">
           <strong class="block truncate text-sm font-medium">{h.title ? (h.chat_name ?? h.title) : h.model_id}</strong>
-          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : h.suite ? h.suite + ' · frozen suite' : 'Matched benchmark'}</span>
+          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : h.suite === 'Workflow replay' ? 'Workflow replay' : h.suite ? h.suite + ' · frozen suite' : 'Matched benchmark'}</span>
         </span>
         <span class="num shrink-0 text-xs text-faint">{clock(h.started_at)}</span>
         <ChevronRight size={15} class="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

@@ -1,17 +1,25 @@
 <script lang="ts">
-  import { ArrowRight, CircleAlert, ExternalLink, Gauge, Layers, Lock, RefreshCw, ShieldCheck, SlidersHorizontal } from '@lucide/svelte'
+  import { ArrowRight, CircleAlert, ExternalLink, Gauge, Layers, ListChecks, Lock, RefreshCw, Repeat, ShieldCheck, SlidersHorizontal } from '@lucide/svelte'
   import { fly } from 'svelte/transition'
-  import { FROZEN, MAX_MODELS, studio, type Suite } from '../lib/studio.svelte'
+  import { FROZEN, MAX_MODELS, REPLAY, studio, type Suite } from '../lib/studio.svelte'
   import { words } from '../lib/format'
   import { rise } from '../lib/motion'
   import ModeSwitch from './ModeSwitch.svelte'
   import RoutingNote from './RoutingNote.svelte'
 
   const categories = $derived(studio.suite === 'analytical' ? ['math', 'coding', 'case_study'] : ['structured_extraction', 'hospital_finance_qa', 'instruction_following_classification'])
-  const total = $derived(studio.countValid ? studio.count * studio.selected.length : 0)
+  const workflows = $derived(studio.workflowCatalogue?.workflows ?? [])
+  const turns = $derived(workflows.filter((w: any) => studio.chosenWorkflows.includes(w.workflow_id)).reduce((n: number, w: any) => n + w.turns, 0))
+  const total = $derived(studio.replaying ? turns * studio.selected.length : studio.countValid ? studio.count * studio.selected.length : 0)
+  const problem = $derived(studio.frozen ? studio.frozenProblem : studio.replaying ? studio.replayProblem : '')
+  const toggleWorkflow = (id: string) => {
+    studio.chosenWorkflows = studio.chosenWorkflows.includes(id) ? studio.chosenWorkflows.filter((w) => w !== id)
+      : workflows.map((w: any) => w.workflow_id).filter((w: string) => w === id || studio.chosenWorkflows.includes(w))
+  }
   const info = $derived(studio.frozenInfo)
   const limit = $derived(studio.frozen ? 2 : MAX_MODELS)
   $effect(() => { if (studio.frozen && !studio.frozenInfo) void studio.loadFrozenInfo() })
+  $effect(() => { if (studio.replaying && !studio.workflowCatalogue) void studio.loadWorkflows() })
 </script>
 
 <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(19rem,1fr)]">
@@ -22,7 +30,9 @@
         <div><label class="label" for="suite">Evaluation set</label>
           <select id="suite" class="field" value={studio.suite} onchange={(e) => studio.chooseSuite(e.currentTarget.value as Suite)}>
             <option value="analytical">Analytical challenges</option><option value="standard">Built-in graded cases</option>
-            <option value={FROZEN}>Hospital Ops (frozen, 30 cases)</option></select></div>
+            <option value={FROZEN}>Hospital Ops (frozen, 30 cases)</option>
+            <option value={REPLAY}>Workflow replay (multi-turn)</option></select></div>
+        {#if !studio.replaying}
         <div><label class="label" for="category">Task category</label>
           {#if studio.frozen}
             <select id="category" class="field" disabled aria-describedby="locked-note"><option>All three task slices (locked)</option></select>
@@ -42,15 +52,55 @@
           </div>
         </div>
         {/if}
+        {/if}
       </div>
-      {#if studio.frozen}
+      {#if studio.replaying}
+        <div class="workflow-picker mt-5" role="group" aria-labelledby="workflow-heading">
+          <div class="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 id="workflow-heading" class="text-sm font-semibold">Workflows</h3>
+            <span class="num text-xs text-faint">{studio.chosenWorkflows.length} of {workflows.length} · {turns} turns</span>
+            <span class="ml-auto flex gap-1">
+              <button type="button" class="btn btn-ghost btn-sm" onclick={() => (studio.chosenWorkflows = workflows.map((w: any) => w.workflow_id))}>Select all</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick={() => (studio.chosenWorkflows = [])}>Clear</button>
+            </span>
+          </div>
+          {#if studio.workflowCatalogue?.error}
+            <p class="flex gap-2 rounded-xl bg-bad-soft px-3 py-2.5 text-[13px] text-bad" role="alert"><CircleAlert size={15} class="mt-0.5 shrink-0" aria-hidden="true" />{studio.workflowCatalogue.error}</p>
+          {:else if !studio.workflowCatalogue}
+            <p class="flex items-center gap-2 text-sm text-muted" role="status"><i class="spinner" aria-hidden="true"></i>Loading the workflows…</p>
+          {:else}
+            <div class="grid max-h-[26rem] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+              {#each workflows as w (w.workflow_id)}
+                {@const on = studio.chosenWorkflows.includes(w.workflow_id)}
+                <label class="flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors {on ? 'border-accent-text/50 bg-accent-soft' : 'border-line hover:border-line-strong'}">
+                  <input class="check mt-0.5" type="checkbox" checked={on} onchange={() => toggleWorkflow(w.workflow_id)} aria-describedby={'wf-' + w.workflow_id} />
+                  <span class="min-w-0"><span class="block text-[13.5px] font-medium leading-snug">{w.title}</span>
+                    <span id={'wf-' + w.workflow_id} class="num block truncate text-[11.5px] text-faint">{w.workflow_id} · v{w.version} · {w.turns} turns · {w.checks} checks</span></span>
+                </label>
+              {/each}
+            </div>
+            <p class="mt-2 text-xs text-faint">{studio.workflowCatalogue.evidence_label} · set {studio.workflowCatalogue.set_version} · SHA-256 <span class="num">{studio.workflowCatalogue.set_sha256.slice(0, 12)}…</span></p>
+          {/if}
+        </div>
+        <p class="mt-4 flex gap-2 text-[13px] text-muted"><Repeat size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Every model receives the same user turns in the same order and keeps only its own earlier answers, within the studio's usual memory budget.</p>
+      {:else if studio.frozen}
         <p id="locked-note" class="mt-4 flex gap-2 text-[13px] text-muted"><Lock size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />This suite is frozen: every run uses the same 30 cases in the same order, so results stay comparable. Category and count cannot change it.</p>
       {:else}
         <p class="mt-4 flex gap-2 text-[13px] text-muted"><Gauge size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Each model receives identical cases. Outputs are checked against the same expected answers.</p>
       {/if}
     </section>
 
-    {#if studio.frozen}
+    {#if studio.replaying}
+      <section class="card p-5 sm:p-6" aria-label="How replay is scored" in:fly={rise(60)}>
+        <h2 class="flex items-center gap-2 text-lg font-semibold"><ListChecks size={17} class="text-accent-text" aria-hidden="true" />How replay is scored</h2>
+        <ul class="mt-3 grid gap-2 text-[13.5px] text-muted">
+          <li>Each turn passes only when the answer is one JSON object and every required check passes. No judge model is used.</li>
+          <li>A workflow passes only when every turn passes, so a correct final answer cannot hide an earlier mistake.</li>
+          <li>Results show the first failed turn of each workflow; open any failed turn to see the exact answer and the rule it broke.</li>
+          <li>Only the visible answer is stored. Hidden reasoning is never requested or kept.</li>
+        </ul>
+      </section>
+    {:else if studio.frozen}
       <section class="frozen-suite card p-5 sm:p-6" aria-label="Frozen suite" in:fly={rise(60)}>
         <h2 class="flex items-center gap-2 text-lg font-semibold"><ShieldCheck size={17} class="text-accent-text" aria-hidden="true" />Frozen suite</h2>
         {#if !info}
@@ -89,7 +139,7 @@
 
   <aside class="card p-5 sm:p-6 lg:sticky lg:top-0" in:fly={rise(120)}>
     <div class="mb-3 flex items-baseline justify-between"><h2 class="text-lg font-semibold">Models</h2><span class="num text-xs text-faint">{studio.selected.length}/{limit}</span></div>
-    <div class="mb-3 flex flex-wrap items-center gap-2"><ModeSwitch localOnly={studio.frozen} /></div>
+    <div class="mb-3 flex flex-wrap items-center gap-2"><ModeSwitch localOnly={studio.localOnly} /></div>
     {#if studio.frozen}<p class="mb-2 text-[12.5px] text-muted">Compare exactly two installed local models. Suggested: Qwen3 4B and Gemma 4 E4B.</p>{/if}
     <RoutingNote />
     <div class="mt-3 grid gap-2">
@@ -107,9 +157,9 @@
     </div>
     <button class="btn btn-ghost btn-sm mt-2" disabled={!!studio.busy} onclick={studio.refresh}><RefreshCw size={13} aria-hidden="true" />Refresh model status</button>
     <div class="mt-4 border-t border-line pt-4">
-      <button class="btn btn-primary h-12 w-full text-[15px]" disabled={!!studio.busy || !studio.selected.length || !studio.countValid || (studio.frozen ? !!studio.frozenProblem : !!studio.gateProblem)} onclick={studio.execute}>Run benchmark<ArrowRight size={16} aria-hidden="true" /></button>
-      {#if studio.frozen && studio.frozenProblem}<p class="mt-2.5 text-center text-xs text-warn" role="status">{studio.frozenProblem}</p>{/if}
-      <p class="mt-2.5 text-center text-xs text-faint">{#if total}<span class="num">{studio.count} × {studio.selected.length} = {total}</span> generations · {/if}Runs sequentially · {studio.mode === 'local' ? 'Ollama' : 'provider APIs'}</p>
+      <button class="btn btn-primary h-12 w-full text-[15px]" disabled={!!studio.busy || !studio.selected.length || (!studio.replaying && !studio.countValid) || (studio.localOnly ? !!problem : !!studio.gateProblem)} onclick={studio.execute}>{studio.replaying ? 'Replay workflows' : 'Run benchmark'}<ArrowRight size={16} aria-hidden="true" /></button>
+      {#if studio.localOnly && problem}<p class="mt-2.5 text-center text-xs text-warn" role="status">{problem}</p>{/if}
+      <p class="mt-2.5 text-center text-xs text-faint">{#if total}<span class="num">{studio.replaying ? turns : studio.count} × {studio.selected.length} = {total}</span> {studio.replaying ? 'turns' : 'generations'} · {/if}Runs sequentially · {studio.mode === 'local' ? 'Ollama' : 'provider APIs'}</p>
     </div>
   </aside>
 </div>
