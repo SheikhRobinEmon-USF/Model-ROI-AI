@@ -85,6 +85,28 @@ The Hospital Ops model-choice suite uses different rules from the other benchmar
 
 See [hospital_ops_benchmark.md](hospital_ops_benchmark.md) for the cases, provenance and limits.
 
+## Routing simulator
+
+The simulator applies the recommendation policy of the implementation contract (section 6.4) per
+task category of a saved benchmark:
+
+- A model can serve a category only with at least the tier's minimum cases, an observed success rate
+  at or above the requirement, a known price and, if set, a p95 latency within the limit.
+- **Certified** tiers also require the Wilson 95% lower bound to reach the requirement. A model whose
+  observed rate meets it but whose lower bound does not is "not certified" and cannot serve that tier.
+  **Exploratory** tiers accept the observed rate and label the route provisional.
+- Among eligible models, the lowest cost per successful task (price ÷ observed success rate) wins;
+  ties go to the higher success rate, then the lower median latency, then the model ID.
+- With no eligible model the category is unrouted and every model's reason is shown. Unrouted
+  high-risk requests count as not completed in the high-risk success rate.
+- The single-model baseline must be eligible in every category with requests, chosen by the same rules.
+- With a latency limit and fewer than 100 completed observations, latency is labelled provisional.
+
+Prices are what the user enters; local models default to $0 in provider fees. Expected successes
+apply each category's observed rate to its volume, which assumes the tested cases represent real
+traffic. The output is the lowest observed cost among qualifying models on this workload, not a
+claim of better overall quality or realized savings.
+
 ## Workflow replay
 
 Replay scores sequences rather than single answers:

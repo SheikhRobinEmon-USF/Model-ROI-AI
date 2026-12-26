@@ -20,6 +20,9 @@ interface, not measured model results.
 - **Matched benchmarks.** Run up to five models on identical cases: six analytical challenges in
   math, coding and operations, or 50 draft graded cases. Executable checks compare exact expected
   values and JSON structure, separately from the judge's qualitative grade.
+- **Risk-weighted routing simulator.** Turn a saved benchmark into a deployment plan: mark task
+  categories high-risk or standard, enter volumes and hypothetical prices, and route each category to
+  the cheapest model that meets its quality bar on measured cases. When none does, it says so.
 - **Multi-turn workflow replay.** Replays 12 fixed three-turn workflows (extract, correct, summarize)
   against each local model, one model at a time. Every turn is checked deterministically, a workflow
   counts only when every turn passes, and any failed turn opens the exact answer and the rule it broke.
@@ -184,6 +187,26 @@ or out-of-scope questions. Details, rebuild steps and limits are in
 [docs/hospital_ops_benchmark.md](docs/hospital_ops_benchmark.md). The independent release holdout is
 a separate gate and is still open; see [evals/holdout](evals/holdout/README.md).
 
+## Risk-weighted routing simulator
+
+![Routing simulator](docs/images/web_routing.png)
+
+One model for every request is rarely the cheapest way to meet quality requirements. Open any saved
+matched benchmark in **Results** and scroll to **Routing simulator**:
+
+1. Mark each task category **Standard** or **High risk** and enter its monthly requests.
+2. Set each tier's requirement. **Certified** needs the Wilson 95% lower bound to reach the minimum
+   success rate; **Exploratory** accepts the observed rate and labels the route provisional. Defaults:
+   high risk 95% certified, standard 80% exploratory, at least 5 cases each.
+3. Enter a price per 1,000 requests for each model. Local models start at $0 in provider fees; an
+   empty price means unknown, and that model cannot be routed to.
+4. Compare **One model for everything** with **Risk-based routing**: monthly cost, cost per successful
+   task, expected successful tasks, high-risk success rate and requests with no qualifying model.
+5. Open **Why each model was or was not chosen** for any category, and **Export routing JSON**.
+
+A model that misses a category's bar is never chosen because it is cheaper. Rules, fixtures and
+limits are in [docs/routing_simulator.md](docs/routing_simulator.md).
+
 ## Multi-turn workflow replay
 
 ![Workflow replay results](docs/images/web_replay.png)
@@ -224,6 +247,7 @@ The studio is a development preview.
 | | |
 |---|---|
 | Benchmark cases | 50 draft synthetic cases in [`datasets/v1`](datasets/v1/draft_cases.jsonl), plus 6 analytical challenges |
+| Routing fixtures | 30 hand-designed routing scenarios with expected routes in [`datasets/routing/v1`](datasets/routing/v1/fixtures.json) |
 | Workflow replay | 12 synthetic three-turn workflows, 36 turns and 70 checks in [`datasets/workflows/v1`](datasets/workflows/v1/workflows.json) |
 | Hospital Ops suite | 30 frozen engine-derived development cases in [`datasets/hospital_ops/v1`](datasets/hospital_ops/v1/manifest.json) |
 | Holdout | Gate open: no independent cases or results yet ([holdout gate](evals/holdout/README.md)) |
@@ -240,7 +264,8 @@ Remaining release gates:
 
 - Actual Qwen3 run and reviewed output evidence on target hardware.
 - Independently reviewed, diverse labels and an untouched holdout.
-- Full financial, citation and refusal graders and a recommendation policy.
+- Full financial, citation and refusal graders. (The routing simulator implements the evidence-aware
+  recommendation rules; real prices and an independent holdout are still needed before relying on it.)
 - Cancellation, report sanitization and validated import of external historical runs.
 - Reproducible dependency locking, container verification, cross-platform CI and public deployment checks.
 
@@ -255,8 +280,9 @@ src/modelroi/
   execution/   benchmark runner, workflow replay, run-scoped progress events, budget ledger
   datasets/    case validation, analytical challenges, workflow fixtures, Hospital Ops suite, holdout gate
   storage/     SQLite run history and DuckDB benchmark analytics
+  routing.py   risk-weighted routing from measured benchmark evidence
   ui/          Streamlit preview and shared comparison logic
-datasets/      draft cases, replay workflows and the frozen Hospital Ops suite
+datasets/      draft cases, replay workflows, routing fixtures and the frozen Hospital Ops suite
 evals/         release holdout gate (open)
 scripts/       local launcher, tester pilot, Hospital Ops export and suite builder
 tests/         unit and integration tests (no network, no models)

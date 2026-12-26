@@ -115,6 +115,43 @@ def replay_sample():
 
 REPLAY = replay_sample()
 
+ROUTE_ID = "44444444-4444-4444-8444-444444444444"
+
+
+def routing_sample():
+    """A SAMPLE matched benchmark with three task slices, for the routing simulator screenshot."""
+    misses = {"gemma4:e4b": {"hospital_ops_value_unit": 3, "hospital_ops_missing_scope": 2}, "qwen3:4b": {"hospital_ops_peer_trend": 1}}
+    runs = []
+    for model in ("qwen3:4b", "gemma4:e4b"):
+        rows = [dict(case_id=f"{slice_}-{i}", task_type=slice_, passed=i >= misses[model].get(slice_, 0), status="completed",
+                     latency_ms=2100 if model == "qwen3:4b" else 1500, input="x", expected={}, output="{}", reason="exact_match")
+                for slice_ in ("hospital_ops_value_unit", "hospital_ops_peer_trend", "hospital_ops_missing_scope") for i in range(10)]
+        ok = sum(r["passed"] for r in rows)
+        runs.append(dict(model_id=model, results=rows, successful_cases=ok, attempted_cases=30, success_rate=ok / 30,
+                         wilson_95=[0.7, 0.95], p50_ms=rows[0]["latency_ms"], p95_ms=rows[0]["latency_ms"], judge_mean=None))
+    return dict(run_id=ROUTE_ID, started_at=(now - timedelta(days=6)).isoformat(), model_id="Routing sample: qwen3:4b / gemma4:e4b",
+                evidence_type="matched_local_comparison", runs=runs,
+                comparison_summary=dict(model="sample", text="Sample benchmark used to illustrate the routing simulator."))
+
+
+ROUTE_BENCH = routing_sample()
+HISTORY.append(dict(run_id=ROUTE_ID, started_at=ROUTE_BENCH["started_at"], model_id=ROUTE_BENCH["model_id"]))
+
+
+def routing_routes(p):
+    from modelroi.routing import DEFAULT_TIERS, Policy, evidence_from_report, simulate
+    evidence = evidence_from_report(ROUTE_BENCH)
+
+    def run(route):
+        body = route.request.post_data_json
+        result = simulate(evidence, ["qwen3:4b", "gemma4:e4b"], Policy(tiers=body["tiers"], categories=body["categories"], prices=body["prices"]))
+        route.fulfill(json=dict(run_id=ROUTE_ID, evidence=evidence, **result))
+    p.route("**/studio/routing/simulate", run)
+    p.route(f"**/studio/routing/{ROUTE_ID}", lambda r: r.fulfill(json=dict(
+        run_id=ROUTE_ID, categories=sorted(evidence), models=["qwen3:4b", "gemma4:e4b"], cases={c: 10 for c in evidence},
+        default_tiers={k: v.model_dump() for k, v in DEFAULT_TIERS.items()}, default_prices={"qwen3:4b": 0.0, "gemma4:e4b": 0.0})))
+    p.route(f"**/studio/history/{ROUTE_ID}", lambda r: r.fulfill(json=ROUTE_BENCH))
+
 
 def page(browser, theme):
     context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, color_scheme=theme)
@@ -124,6 +161,7 @@ def page(browser, theme):
     p.route("**/studio/history/1111*", lambda r: r.fulfill(json=CHAT))
     p.route("**/studio/history/2222*", lambda r: r.fulfill(json=BENCH))
     p.route("**/studio/analytics/benchmarks", lambda r: r.fulfill(json=TRENDS))
+    routing_routes(p)
     p.route("**/studio/live/replay", lambda r: r.fulfill(content_type="application/x-ndjson",
                                                          body=json.dumps(dict(event="complete", report=REPLAY)) + "\n"))
     p.route("**/studio/live/prompt", lambda r: r.fulfill(content_type="application/x-ndjson",
@@ -174,6 +212,20 @@ with sync_playwright() as pw:
     p.get_by_text("Provisional ranking").wait_for()
     p.locator("main").evaluate("m => m.scrollTo(0, 150)")
     shot(p, "results")
+
+    p.get_by_role("button", name="History").click()
+    p.locator("button.history").filter(has_text="Routing sample").click()
+    sim = p.get_by_role("region", name="Routing simulator")
+    sim.get_by_label("Strategy comparison").wait_for()
+    sim.get_by_role("group", name="Risk tier for Missing data and scope").get_by_role("button", name="High risk").click()
+    sim.get_by_label("Monthly requests for Value and unit checks").fill("5000")
+    sim.get_by_label("Monthly requests for Peer and trend interpretation").fill("2500")
+    sim.get_by_label("Monthly requests for Missing data and scope").fill("2500")
+    sim.get_by_label("Price per 1,000 requests for Qwen3 4B").fill("0.20")
+    sim.get_by_label("Price per 1,000 requests for Gemma 4 E4B").fill("0.05")
+    p.wait_for_timeout(900)
+    sim.get_by_label("Strategy comparison").scroll_into_view_if_needed()
+    shot(p, "routing")
 
     p.get_by_role("button", name="Prompt lab").click()
     p.get_by_role("button", name="Add model", exact=True).click()

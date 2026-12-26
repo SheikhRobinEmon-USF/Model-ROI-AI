@@ -10,12 +10,14 @@
   const shown = $derived(studio.history.filter((h) =>
     (kind === 'All' || (kind === 'Chats') === !!h.title) && ((h.chat_name ?? h.title ?? '') + ' ' + h.model_id).toLowerCase().includes(query.trim().toLowerCase())))
   const groups = $derived.by(() => {
-    const out: { day: string; rows: any[] }[] = []
-    for (const row of shown) {
+    // Newest first, one group per day, whatever order the runs arrive in.
+    const sorted = [...shown].sort((a, b) => String(b.started_at).localeCompare(String(a.started_at)))
+    const out = new Map<string, any[]>()
+    for (const row of sorted) {
       const day = dayLabel(row.started_at)
-      if (out.at(-1)?.day === day) out.at(-1)!.rows.push(row); else out.push({ day, rows: [row] })
+      out.set(day, [...(out.get(day) ?? []), row])
     }
-    return out
+    return [...out].map(([day, rows]) => ({ day, rows }))
   })
   const slowest = $derived(Math.max(1, ...(studio.analytics ?? []).map((a) => a.median_ms ?? 0)))
 </script>

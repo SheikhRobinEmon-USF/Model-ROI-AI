@@ -110,7 +110,7 @@
                   <label><span class="label !text-[11.5px]">Min cases</span><input class="field num !min-h-8 !py-1 text-[13px]" type="number" min="1" step="1" aria-label="{t} minimum cases" bind:value={tiers[t].min_cases} /></label>
                   <label class="col-span-2"><span class="label !text-[11.5px]">Evidence</span>
                     <select class="field !min-h-8 !py-1 text-[13px]" aria-label="{t} evidence basis" bind:value={tiers[t].basis}>
-                      <option value="certified">Certified: Wilson lower bound</option><option value="exploratory">Exploratory: observed rate</option></select></label>
+                      <option value="certified">Certified (Wilson bound)</option><option value="exploratory">Exploratory (observed)</option></select></label>
                   <label class="col-span-2"><span class="label !text-[11.5px]">Max p95 (seconds, optional)</span><input class="field num !min-h-8 !py-1 text-[13px]" type="number" min="0" step="0.1" placeholder="No limit" aria-label="{t} maximum p95 seconds"
                     value={tiers[t].max_p95_ms ? tiers[t].max_p95_ms / 1000 : ''} oninput={(e) => { const v = Number(e.currentTarget.value); tiers[t].max_p95_ms = v > 0 ? v * 1000 : null }} /></label>
                 </div>

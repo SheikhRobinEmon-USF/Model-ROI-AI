@@ -100,6 +100,7 @@ cancels the pull.
 | `src/modelroi/execution/` | Benchmark runner, run scope, budget ledger (not yet wired to a provider runner) |
 | `src/modelroi/evaluation_policy.py` | Thresholds and weighted ranking |
 | `src/modelroi/storage/history.py` | SQLite history and DuckDB analytics |
+| `src/modelroi/routing.py` | Risk-weighted routing: per-category eligibility, cheapest qualifying model, single-model baseline |
 | `src/modelroi/datasets/workflows.py` | Versioned multi-turn workflow fixtures and their validation |
 | `src/modelroi/graders/turn_checks.py` | Deterministic per-turn checks for workflow replay |
 | `src/modelroi/execution/replay.py` | Sequential replay: bounded per-model state, first failure, paired outcomes |

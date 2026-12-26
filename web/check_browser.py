@@ -306,6 +306,15 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='Qwen3 4B, Reference recall after a detour, turn 2: passed').click()
     expect(detail).to_contain_text('Reference recall after a detour · turn 2 · Qwen3 4B')
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # History stays readable when runs arrive out of date order (two runs on one day, not adjacent).
+    p.unroute('**/studio/history')
+    p.route('**/studio/history',lambda r:r.fulfill(json=[
+        dict(run_id='a',started_at='2026-12-20T10:00:00Z',model_id='Run A'),dict(run_id='b',started_at='2026-12-18T10:00:00Z',model_id='Run B'),
+        dict(run_id='c',started_at='2026-12-20T08:00:00Z',model_id='Run C')]))
+    p.get_by_role('button',name='History').click()
+    expect(p.locator('button.history')).to_have_count(3)
+    assert p.locator('button.history').first.inner_text().startswith('Run A')
+    assert p.locator('button.history').nth(1).inner_text().startswith('Run C')
     assert not errors,errors
     print('Regressions verified')
     p.close()
