@@ -20,6 +20,9 @@ interface, not measured model results.
 - **Matched benchmarks.** Run up to five models on identical cases: six analytical challenges in
   math, coding and operations, or 50 draft graded cases. Executable checks compare exact expected
   values and JSON structure, separately from the judge's qualitative grade.
+- **Multi-turn workflow replay.** Replays 12 fixed three-turn workflows (extract, correct, summarize)
+  against each local model, one model at a time. Every turn is checked deterministically, a workflow
+  counts only when every turn passes, and any failed turn opens the exact answer and the rule it broke.
 - **A frozen Hospital Ops model-choice benchmark.** Thirty fixed fact packets exported from a pinned
   [Hospital Ops Copilot](https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot) commit compare
   two local models on identical inputs, with deterministic grading and no judge model. Every
@@ -181,6 +184,31 @@ or out-of-scope questions. Details, rebuild steps and limits are in
 [docs/hospital_ops_benchmark.md](docs/hospital_ops_benchmark.md). The independent release holdout is
 a separate gate and is still open; see [evals/holdout](evals/holdout/README.md).
 
+## Multi-turn workflow replay
+
+![Workflow replay results](docs/images/web_replay.png)
+
+Single-question benchmarks miss a common failure: a model gets the final answer right after getting
+an earlier step wrong. Replay runs fixed multi-turn workflows, such as extracting an invoice, applying
+a corrected amount and then summarizing, and scores every turn.
+
+1. Open **Benchmark** and choose **Workflow replay (multi-turn)**. All 12 workflows are selected;
+   clear any you don't need. Hosted models switch off.
+2. Select one to five local models and choose **Replay workflows**. Each model replays every
+   workflow from an empty conversation, keeps only its own earlier answers within the studio's usual
+   memory budget, and runs before the next model loads.
+3. Read **workflows completed** beside **turns passed**, **first failure by turn** and **hidden by
+   final-only scoring**: workflows a final-answer score would have passed although an earlier turn
+   failed.
+4. In **Turn by turn**, click any red turn to see the user message, the model's exact response, its
+   SHA-256, and each check with the expected and actual value. The first failed rule is marked.
+5. **Export JSON** saves the paired report; **History → Analyze workflow replays** pools saved runs.
+
+![Failed turn detail](docs/images/web_replay_detail.png)
+
+No judge model is used and no reasoning is requested or stored. Fixtures, scoring rules and limits
+are in [docs/workflow_replay.md](docs/workflow_replay.md).
+
 ## Screens
 
 | Benchmark results | Benchmark setup |
@@ -196,6 +224,7 @@ The studio is a development preview.
 | | |
 |---|---|
 | Benchmark cases | 50 draft synthetic cases in [`datasets/v1`](datasets/v1/draft_cases.jsonl), plus 6 analytical challenges |
+| Workflow replay | 12 synthetic three-turn workflows, 36 turns and 70 checks in [`datasets/workflows/v1`](datasets/workflows/v1/workflows.json) |
 | Hospital Ops suite | 30 frozen engine-derived development cases in [`datasets/hospital_ops/v1`](datasets/hospital_ops/v1/manifest.json) |
 | Holdout | Gate open: no independent cases or results yet ([holdout gate](evals/holdout/README.md)) |
 | Saved runs | SQLite under `~/.modelroi/runs`, including submitted excerpts |
@@ -222,12 +251,12 @@ web/           Svelte 5 studio (see web/README.md)
 src/modelroi/
   api/         FastAPI service and the /studio routes
   providers/   Ollama client, hosted provider routes, user-added models
-  graders/     exact-match checks and judge-model quality grading
-  execution/   benchmark runner, run-scoped progress events, budget ledger
-  datasets/    case validation, analytical challenges, Hospital Ops suite, holdout gate
+  graders/     exact-match checks, per-turn replay checks and judge-model quality grading
+  execution/   benchmark runner, workflow replay, run-scoped progress events, budget ledger
+  datasets/    case validation, analytical challenges, workflow fixtures, Hospital Ops suite, holdout gate
   storage/     SQLite run history and DuckDB benchmark analytics
   ui/          Streamlit preview and shared comparison logic
-datasets/      draft cases and the frozen Hospital Ops suite (snapshot, cases, manifest)
+datasets/      draft cases, replay workflows and the frozen Hospital Ops suite
 evals/         release holdout gate (open)
 scripts/       local launcher, tester pilot, Hospital Ops export and suite builder
 tests/         unit and integration tests (no network, no models)

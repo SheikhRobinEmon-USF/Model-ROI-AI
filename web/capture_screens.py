@@ -83,6 +83,39 @@ TRENDS = [dict(model="gemma4:e4b", runs=4, attempts=24, passed=22, graded=24, me
           dict(model="qwen3:4b", runs=4, attempts=24, passed=15, graded=22, mean_grade=6.4, median_ms=4100)]
 
 
+def replay_sample():
+    """A SAMPLE workflow replay: scripted answers with a few deliberate mistakes, run through the real runner."""
+    import hashlib
+    from modelroi.datasets.workflows import load_workflows
+    from modelroi.execution.replay import replay
+    fixtures, digest = load_workflows()
+    wrong = {("gemma4:e4b", "invoice-correction/t1"): {"invoice_id": "INV-4417", "vendor": "Northwind Medical Supply", "total_usd": 1428.5},
+             ("gemma4:e4b", "budget-lines/t2"): {"items": {"rent": 2400, "utilities": 310, "supplies": 145, "software": 89}, "total_usd": 2944},
+             ("gemma4:e4b", "reference-recall/t3"): {"case_reference": "CASE-7Q2"},
+             ("qwen3:4b", "contract-extension/t2"): {"start_date": "2027-01-01", "end_date": "2028-07-01"},
+             ("qwen3:4b", "scope-refusal/t2"): {"status": "answered", "may_visits": 400}}
+    turns = {m: iter([t for w in fixtures.workflows for t in w.turns]) for m in ("qwen3:4b", "gemma4:e4b")}
+
+    def scripted(model, prompt, history, system, options):
+        turn = next(turns[model])
+        answer = {c.path: (c.value[0] if c.rule == "one_of" else c.value) for c in turn.checks}
+        return {"output": json.dumps(wrong.get((model, turn.turn_id), answer)), "done_reason": "stop",
+                "latency_ms": 1800 if model == "qwen3:4b" else 2600}
+
+    report = replay(fixtures.workflows, ["qwen3:4b", "gemma4:e4b"], fixtures.system, generate_fn=scripted)
+    report["replay"] = {"set_id": fixtures.set_id, "set_version": fixtures.set_version, "set_sha256": digest,
+                        "frozen_on": fixtures.frozen_on, "evidence_label": fixtures.evidence_label, "judge": None,
+                        "reasoning_stored": False, "system_sha256": hashlib.sha256(fixtures.system.encode()).hexdigest(),
+                        "workflows": [{"workflow_id": w.workflow_id, "version": w.version, "title": w.title, "domain": w.domain,
+                                       "turns": [{"turn_id": t.turn_id, "user": t.user, "checks": [c.model_dump() for c in t.checks]}
+                                                 for t in w.turns]} for w in fixtures.workflows]}
+    report["run_config"] = {"models": [], "ollama_version": None}
+    return report
+
+
+REPLAY = replay_sample()
+
+
 def page(browser, theme):
     context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, color_scheme=theme)
     p = context.new_page()
@@ -91,6 +124,8 @@ def page(browser, theme):
     p.route("**/studio/history/1111*", lambda r: r.fulfill(json=CHAT))
     p.route("**/studio/history/2222*", lambda r: r.fulfill(json=BENCH))
     p.route("**/studio/analytics/benchmarks", lambda r: r.fulfill(json=TRENDS))
+    p.route("**/studio/live/replay", lambda r: r.fulfill(content_type="application/x-ndjson",
+                                                         body=json.dumps(dict(event="complete", report=REPLAY)) + "\n"))
     p.route("**/studio/live/prompt", lambda r: r.fulfill(content_type="application/x-ndjson",
                                                          body=json.dumps(dict(event="complete", report=CHAT)) + "\n"))
     p.goto(URL)
@@ -122,6 +157,15 @@ with sync_playwright() as pw:
     p.get_by_label("Evaluation set").select_option("hospital_ops_model_choice")
     p.get_by_text("Integrity verified").wait_for()
     shot(p, "frozen_suite")
+    p.get_by_label("Evaluation set").select_option("workflow_replay")
+    p.get_by_text("Reference recall after a detour").wait_for()
+    p.get_by_role("button", name="Replay workflows").click()
+    p.get_by_role("region", name="Replay summary").wait_for()
+    shot(p, "replay")
+    p.get_by_role("button", name="Gemma 4 E4B, Invoice extraction, correction and summary, turn 1: failed").click()
+    p.get_by_role("region", name="Turn detail").scroll_into_view_if_needed()
+    shot(p, "replay_detail")
+    p.get_by_role("button", name="Benchmark").click()
     p.get_by_label("Evaluation set").select_option("analytical")
     p.get_by_role("button", name="History").click()
     p.get_by_role("button", name="Analyze saved benchmarks").click()

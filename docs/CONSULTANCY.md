@@ -6,6 +6,44 @@ Dated entries for paid options considered alongside the project's free designs. 
 the problem, the free design actually built, any paid option, its pricing as published on the date
 checked, the trigger that would justify paying, risks and sources.
 
+## 2026-12-18 · Multi-turn workflow replay
+
+**Recommendation: no paid upgrade recommended.**
+
+### Problem
+
+Find where a model first goes wrong in a multi-step workflow, which single-answer benchmarks miss,
+and compare models on identical sequences.
+
+### Free design (built)
+
+Twelve versioned three-turn workflows replayed against local Ollama models one at a time, scored
+turn by turn with deterministic checks, stored in local SQLite and summarized with DuckDB. No judge
+model, account, key or paid service. See [workflow_replay.md](workflow_replay.md).
+
+### Paid option considered
+
+| Option | What it would add | Published pricing | Checked |
+|---|---|---|---|
+| Hosted trace ingestion and agent-trajectory evaluation (LLM observability platforms, for example LangSmith) | Analysis of recurring production agent runs, with traces collected from live applications | Not verified: vendor pricing pages could not be reached from the environment where this entry was written. Check before deciding. | 2026-12-18 |
+
+### Trigger
+
+Only when a team needs to analyze recurring production agent runs. Local replay of fixed workflows
+stays fully functional without it.
+
+### Risks
+
+- Production traces can contain personal or confidential data; ingestion needs a data-processing
+  agreement and retention rules.
+- Hosted evaluators and judges add their own variability; keep deterministic replay as the baseline.
+- Vendor lock-in for trace formats.
+
+### Sources
+
+- [LangChain: raven-1 for evaluating agent trajectories](https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories) (cited in the week 3 plan; not reachable when checked)
+- [ModelROI workflow replay limits](workflow_replay.md#limits)
+
 ## 2026-12-01 · Hospital Ops model-choice benchmark
 
 **Recommendation: no paid upgrade recommended.**

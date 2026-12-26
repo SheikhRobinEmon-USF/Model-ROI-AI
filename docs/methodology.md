@@ -85,6 +85,25 @@ The Hospital Ops model-choice suite uses different rules from the other benchmar
 
 See [hospital_ops_benchmark.md](hospital_ops_benchmark.md) for the cases, provenance and limits.
 
+## Workflow replay
+
+Replay scores sequences rather than single answers:
+
+- A turn passes when the answer is one JSON object (a single fenced block is unwrapped) and every
+  required check passes. Checks compare numbers by value within a stated tolerance, never let a
+  boolean equal a number, and accept an explicit null or an omitted key where no value may be invented.
+- A workflow passes only when every turn passes. The first failed turn and its first failed check are
+  recorded, so a correct final answer cannot hide an earlier mistake. Reports also show how many
+  workflows a final-answer-only score would have passed ("hidden failures").
+- Timeouts, model errors and answers cut off at the output limit fail the turn with their reason.
+- Each model keeps only its own earlier turns, trimmed to the existing chat memory budget; the context
+  window is the budget's, never larger. Models run one at a time with identical settings
+  (temperature 0, seed 7, 512 output tokens).
+- Completion rates carry 95% Wilson intervals; paired exact tests on whole-workflow outcomes are
+  Holm-adjusted across model pairs.
+
+See [workflow_replay.md](workflow_replay.md).
+
 ## Limits
 
 - These are exploratory relative scores on draft cases. Human-reviewed references, repeated trials

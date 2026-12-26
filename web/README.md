@@ -109,6 +109,7 @@ src/
     ChatList.svelte       sidebar conversations with rename, pin and delete
     CommandPalette.svelte keyboard command menu
     AddModelDialog.svelte upload, download or customize your own model
+    ReplayResults.svelte  workflow replay: completion, turn matrix and failed-turn detail
     RunProgress.svelte    live stage indicator
     ScoreRing.svelte, Rubric.svelte, SplitRating.svelte, ModeSwitch.svelte, RoutingNote.svelte
 check_browser.py          responsive behaviour checks

@@ -100,9 +100,12 @@ cancels the pull.
 | `src/modelroi/execution/` | Benchmark runner, run scope, budget ledger (not yet wired to a provider runner) |
 | `src/modelroi/evaluation_policy.py` | Thresholds and weighted ranking |
 | `src/modelroi/storage/history.py` | SQLite history and DuckDB analytics |
+| `src/modelroi/datasets/workflows.py` | Versioned multi-turn workflow fixtures and their validation |
+| `src/modelroi/graders/turn_checks.py` | Deterministic per-turn checks for workflow replay |
+| `src/modelroi/execution/replay.py` | Sequential replay: bounded per-model state, first failure, paired outcomes |
 | `src/modelroi/datasets/hospital_ops.py` | Frozen Hospital Ops suite: build from snapshot, integrity checks, prompt and schema |
 | `src/modelroi/datasets/holdout.py` | Release holdout gate rules |
-| `src/modelroi/execution/environment.py` | Machine and Ollama version recorded with frozen-suite runs |
+| `src/modelroi/execution/environment.py` | Machine and Ollama version recorded with frozen-suite and replay runs |
 | `scripts/export_hospital_ops_snapshot.py` | Adapter run in Hospital Ops' environment to export pinned engine outputs |
 
 Earlier decisions and their sources are recorded in [decision_log.md](decision_log.md). The original
