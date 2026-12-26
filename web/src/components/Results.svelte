@@ -46,6 +46,7 @@
     ] : []),
   ]
   import ReplayResults from './ReplayResults.svelte'
+  import RoutingSimulator from './RoutingSimulator.svelte'
 </script>
 
 {#if !report}
@@ -258,6 +259,8 @@
         </div>
       </details>
     {/if}
+
+    {#if runs.length && runs.every((r: any) => r.results?.length)}<RoutingSimulator {report} />{/if}
 
     {#if current}
       <div class="mb-3 flex flex-wrap items-center gap-2">

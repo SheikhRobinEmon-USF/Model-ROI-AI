@@ -202,6 +202,17 @@ with sync_playwright() as pw:
             prompt=dict(system_sha256='e'*64,output_schema_sha256='f'*64),options=dict(temperature=0,seed=7),release_holdout=False,holdout_gate='open',limits=[]),
         run_config=dict(models=[],ollama_version='0.40.16',machine=dict(architecture='arm64')),
         comparison_summary=dict(model='computed from the results (no judge model)',text='Inconclusive.'))
+    # Routing simulator on the frozen report: real routing engine behind mocked endpoints.
+    from modelroi.routing import DEFAULT_TIERS, Policy, evidence_from_report, simulate
+    evidence=evidence_from_report(frozen)
+    def routing_simulate(route):
+        body=route.request.post_data_json
+        result=simulate(evidence,['qwen3:4b','gemma4:e4b'],Policy(tiers=body['tiers'],categories=body['categories'],prices=body['prices']))
+        route.fulfill(json=dict(run_id='frozen-1',evidence=evidence,**result))
+    p.route('**/studio/routing/simulate',routing_simulate)
+    p.route('**/studio/routing/frozen-1',lambda r:r.fulfill(json=dict(run_id='frozen-1',categories=['hospital_ops_value_unit'],
+        models=['qwen3:4b','gemma4:e4b'],cases={'hospital_ops_value_unit':2},default_tiers={k:v.model_dump() for k,v in DEFAULT_TIERS.items()},
+        default_prices={'qwen3:4b':0.0,'gemma4:e4b':0.0})))
     sent=[]
     def benchmark(route):
         sent.append(route.request.post_data_json)
@@ -229,6 +240,22 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='hoc-value-01').click()
     expect(p.locator('#inspect')).to_have_value('0')
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Routing simulator on the frozen report.
+    p.get_by_role('button',name='Results',exact=True).click()
+    sim=p.get_by_role('region',name='Routing simulator')
+    expect(sim.get_by_label('Strategy comparison')).to_be_visible()
+    tier=sim.get_by_role('group',name='Risk tier for Value and unit checks')
+    sim.get_by_label('standard minimum cases').fill('2')
+    sim.get_by_label('high minimum cases').fill('2')
+    # Gemma (1 of 2) misses 80%; Qwen (2 of 2) qualifies as provisional on the exploratory standard tier.
+    expect(sim.get_by_label('Routes by category').filter(visible=True)).to_contain_text('Qwen3 4B')
+    tier.get_by_role('button',name='High risk').click()
+    expect(sim.get_by_role('note')).to_contain_text('have no qualifying model')
+    sim.get_by_label('high evidence basis').select_option('exploratory')
+    sim.get_by_label('Price per 1,000 requests for Qwen3 4B').fill('')
+    expect(sim.get_by_label('Routes by category').filter(visible=True)).to_contain_text('No qualifying model')
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
     # Workflow replay: local only, workflow choice required, failed turns open their exact answer and rule.
     p.route('**/studio/workflows',lambda r:r.fulfill(json=dict(set_id='workflow-replay',set_version='workflows-v1',set_sha256='9'*64,
         frozen_on='2026-12-18',evidence_label='Synthetic development workflows',workflows=[

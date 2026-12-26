@@ -17,7 +17,7 @@ export const REPLAY = 'workflow_replay'
 export type Suite = 'analytical' | 'standard' | typeof FROZEN | typeof REPLAY
 const FROZEN_DEFAULTS = ['qwen3:4b', 'gemma4:e4b']
 
-const post = (value: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) })
+export const post = (value: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) })
 
 /** The server's JSON body, or null when it sent something else (a proxy page, a crash, an empty reply). */
 async function body(response: Response) {
@@ -30,7 +30,7 @@ async function failure(response: Response) {
   return Error(response.status >= 500 ? `The studio server hit an error (HTTP ${response.status}). Check the terminal running the launcher.` : 'Check your inputs and try again.')
 }
 
-async function api(path: string, init?: RequestInit) {
+export async function api(path: string, init?: RequestInit) {
   let response: Response
   try { response = await fetch('/studio/' + path, init) } catch { throw Error(OFFLINE) }
   if (!response.ok) throw await failure(response)
