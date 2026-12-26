@@ -35,6 +35,7 @@ import shutil
 from modelroi.storage.history import benchmark_analytics, delete_chat, load, list_runs, save, workflow_analytics
 from modelroi.datasets.workflows import catalogue, load_workflows, select as select_workflows
 from modelroi.execution.replay import replay, summary_text as replay_summary
+from modelroi.routing import DEFAULT_TIERS, Policy, evidence_from_report, simulate
 from modelroi.ui.comparison import MODELS, compare, mix_workloads
 from modelroi.ui.prompt_compare import evaluate, grade_remaining
 
@@ -578,6 +579,50 @@ def live_replay(body: Replay):
 @router.get("/analytics/workflows")
 def historical_workflows():
     return workflow_analytics()
+
+
+def routing_report(run_id: UUID):
+    report = saved(run_id)
+    try:
+        evidence = evidence_from_report(report)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    models = [run["model_id"] for run in (report.get("runs") or [report])]
+    return report, evidence, models
+
+
+@router.get("/routing/{run_id}")
+def routing_setup(run_id: UUID):
+    """What the simulator can route for a saved benchmark: its categories, models and starting settings."""
+    report, evidence, models = routing_report(run_id)
+    return {"run_id": str(run_id), "categories": sorted(evidence), "models": models,
+            "cases": {c: max(v["attempted"] for v in evidence[c].values()) for c in sorted(evidence)},
+            "default_tiers": {k: v.model_dump() for k, v in DEFAULT_TIERS.items()},
+            # Local inference has no provider fee; hosted prices must be entered.
+            "default_prices": {m: (None if m in hosted.ROUTES else 0.0) for m in models}}
+
+
+class RoutingRequest(BaseModel):
+    run_id: UUID
+    categories: dict[str, dict] = Field(min_length=1, max_length=50)
+    tiers: dict[str, dict]
+    prices: dict[str, float | None]
+
+
+@router.post("/routing/simulate")
+def routing_simulate(body: RoutingRequest):
+    """Route each category to its cheapest qualifying model using this run's measured results. No model is called."""
+    report, evidence, models = routing_report(body.run_id)
+    unknown = sorted(set(body.categories) - set(evidence))
+    if unknown:
+        raise HTTPException(422, "This run has no cases for " + ", ".join(unknown) + ".")
+    try:
+        policy = Policy(tiers=body.tiers, categories=body.categories, prices=body.prices)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"run_id": str(body.run_id), "model_id": report.get("model_id"), "started_at": report.get("started_at"),
+            "evidence_type": report.get("evidence_type"), "evidence": evidence,
+            **simulate(evidence, models, policy)}
 
 
 @router.post("/extract")

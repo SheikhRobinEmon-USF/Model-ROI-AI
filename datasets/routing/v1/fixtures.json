@@ -1,0 +1,1439 @@
+{
+ "set_id": "routing-fixtures",
+ "set_version": "routing-v1",
+ "frozen_on": "2026-12-26",
+ "default_tiers": {
+  "high": {
+   "min_success": 0.95,
+   "basis": "certified",
+   "min_cases": 5,
+   "max_p95_ms": null
+  },
+  "standard": {
+   "min_success": 0.8,
+   "basis": "exploratory",
+   "min_cases": 5,
+   "max_p95_ms": null
+  }
+ },
+ "note": "Synthetic evidence and hypothetical prices; expected routes were set by hand from the policy rules.",
+ "fixtures": [
+  {
+   "fixture_id": "f01-cheapest-qualifying",
+   "description": "Both qualify on the exploratory tier; the cheaper per success wins.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f02-cheaper-below-bar",
+   "description": "The cheaper model is below 80%, so the dearer qualifying model is chosen.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 7,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f03-high-both-certified",
+   "description": "Both clear the certified 95% bar; the cheaper one wins.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.01,
+    "B": 0.001
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 74,
+      "attempted": 74,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 74
+     },
+     "B": {
+      "passed": 76,
+      "attempted": 76,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 76
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f04-high-none-certified",
+   "description": "Perfect scores on 10 and 50 cases cannot certify 95%; no route.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 50,
+      "attempted": 50,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 50
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": null
+    },
+    "single": null
+   }
+  },
+  {
+   "fixture_id": "f05-high-cheap-uncertified",
+   "description": "The cheap model's 20 of 20 cannot certify 95%; the certified model is chosen.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.0001,
+    "B": 0.02
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 20,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     },
+     "B": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f06-too-few-cases",
+   "description": "Four cases are below the five-case minimum.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 4,
+      "attempted": 4,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 4
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f07-free-tie-higher-success",
+   "description": "Both free; the higher observed success wins.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0,
+    "B": 0
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f08-tie-lower-latency",
+   "description": "Same price and success; the lower median latency wins.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0,
+    "B": 0
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 900,
+      "p95_ms": 900,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 500,
+      "p95_ms": 500,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f09-full-tie-model-id",
+   "description": "A full tie goes to the first model ID.",
+   "models": [
+    "B",
+    "A"
+   ],
+   "prices": {
+    "B": 0,
+    "A": 0
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f10-cost-per-success",
+   "description": "A is cheaper per request but dearer per success.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.01,
+    "B": 0.011
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 8,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f11-exactly-at-bar",
+   "description": "80% exactly meets an 80% requirement.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 8,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f12-just-below-bar",
+   "description": "79% misses 80%; 80% qualifies.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 79,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     },
+     "B": {
+      "passed": 80,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f13-unknown-price",
+   "description": "A model without a price cannot be chosen.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": null,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f14-all-prices-unknown",
+   "description": "No price for any model: no route.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": null,
+    "B": null
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": null
+    },
+    "single": null
+   }
+  },
+  {
+   "fixture_id": "f15-missing-evidence",
+   "description": "A has no results for the category.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f16-no-evidence",
+   "description": "No model has results for the category.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0,
+    "B": 0
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {}
+   },
+   "expected": {
+    "routes": {
+     "x": null
+    },
+    "single": null
+   }
+  },
+  {
+   "fixture_id": "f17-three-models",
+   "description": "The cheapest is below the bar; the middle-priced qualifying model wins.",
+   "models": [
+    "A",
+    "B",
+    "C"
+   ],
+   "prices": {
+    "A": 0.02,
+    "B": 0.005,
+    "C": 0.0001
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "C": {
+      "passed": 6,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f18-split-routing",
+   "description": "A serves the standard category, B the high-risk one; only B qualifies everywhere.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "routine": {
+     "tier": "standard",
+     "monthly_requests": 7500
+    },
+    "critical": {
+     "tier": "high",
+     "monthly_requests": 2500
+    }
+   },
+   "evidence": {
+    "routine": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    },
+    "critical": {
+     "A": {
+      "passed": 50,
+      "attempted": 50,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 50
+     },
+     "B": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "routine": "A",
+     "critical": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f19-no-single-model",
+   "description": "Each model fails one category, so routing works but no single model does.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {},
+   "categories": {
+    "routine": {
+     "tier": "standard",
+     "monthly_requests": 7500
+    },
+    "critical": {
+     "tier": "high",
+     "monthly_requests": 2500
+    }
+   },
+   "evidence": {
+    "routine": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 7,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    },
+    "critical": {
+     "A": {
+      "passed": 50,
+      "attempted": 50,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 50
+     },
+     "B": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "routine": "A",
+     "critical": "B"
+    },
+    "single": null
+   }
+  },
+  {
+   "fixture_id": "f20-zero-volume",
+   "description": "A category with no requests is unrouted but does not block a single model.",
+   "models": [
+    "A"
+   ],
+   "prices": {
+    "A": 0.001
+   },
+   "tiers": {},
+   "categories": {
+    "routine": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    },
+    "rare": {
+     "tier": "high",
+     "monthly_requests": 0
+    }
+   },
+   "evidence": {
+    "routine": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    },
+    "rare": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "routine": "A",
+     "rare": null
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f21-latency-limit",
+   "description": "A is cheaper but its p95 exceeds the 2 s limit.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {
+    "standard": {
+     "max_p95_ms": 2000
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1500,
+      "p95_ms": 3000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 600,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f22-latency-unmeasured",
+   "description": "With a latency limit, a model with no completed attempts cannot qualify.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {
+    "standard": {
+     "max_p95_ms": 2000
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency_n": 0
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 600,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f23-custom-threshold",
+   "description": "A stricter 90% standard bar excludes 85%.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {
+    "standard": {
+     "min_success": 0.9
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 17,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     },
+     "B": {
+      "passed": 19,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f24-custom-min-cases",
+   "description": "A 20-case minimum excludes 10 perfect cases.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {
+    "standard": {
+     "min_cases": 20
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 19,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f25-certified-standard",
+   "description": "A certified standard tier needs the Wilson lower bound at 80%.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.01
+   },
+   "tiers": {
+    "standard": {
+     "basis": "certified"
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 20,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f26-exploratory-high",
+   "description": "A user-chosen exploratory high tier accepts 20 of 20, labelled provisional.",
+   "models": [
+    "A"
+   ],
+   "prices": {
+    "A": 0.001
+   },
+   "tiers": {
+    "high": {
+     "basis": "exploratory"
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 20,
+      "attempted": 20,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 20
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f27-free-certified",
+   "description": "A free certified model beats a paid certified one.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0,
+    "B": 0.001
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     },
+     "B": {
+      "passed": 76,
+      "attempted": 76,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 76
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  },
+  {
+   "fixture_id": "f28-three-categories",
+   "description": "Three categories, each routed to its cheapest qualifying model.",
+   "models": [
+    "A",
+    "B",
+    "C"
+   ],
+   "prices": {
+    "A": 0.001,
+    "B": 0.004,
+    "C": 0.02
+   },
+   "tiers": {},
+   "categories": {
+    "lookup": {
+     "tier": "standard",
+     "monthly_requests": 5000
+    },
+    "summary": {
+     "tier": "standard",
+     "monthly_requests": 3000
+    },
+    "refusal": {
+     "tier": "high",
+     "monthly_requests": 2000
+    }
+   },
+   "evidence": {
+    "lookup": {
+     "A": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "C": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    },
+    "summary": {
+     "A": {
+      "passed": 6,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 9,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "C": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    },
+    "refusal": {
+     "A": {
+      "passed": 10,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 50,
+      "attempted": 50,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 50
+     },
+     "C": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "lookup": "A",
+     "summary": "B",
+     "refusal": "C"
+    },
+    "single": "C"
+   }
+  },
+  {
+   "fixture_id": "f29-zero-success-sorts-last",
+   "description": "A 0% rate under a 0% bar has no cost per success and ranks last.",
+   "models": [
+    "A",
+    "B"
+   ],
+   "prices": {
+    "A": 0.01,
+    "B": 0.02
+   },
+   "tiers": {
+    "standard": {
+     "min_success": 0.0
+    }
+   },
+   "categories": {
+    "x": {
+     "tier": "standard",
+     "monthly_requests": 1000
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 0,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     },
+     "B": {
+      "passed": 5,
+      "attempted": 10,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 10
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "B"
+    },
+    "single": "B"
+   }
+  },
+  {
+   "fixture_id": "f30-high-three-models",
+   "description": "Free and cheap models miss certification; the expensive certified model is chosen.",
+   "models": [
+    "A",
+    "B",
+    "C"
+   ],
+   "prices": {
+    "A": 0.05,
+    "B": 0.001,
+    "C": 0
+   },
+   "tiers": {},
+   "categories": {
+    "x": {
+     "tier": "high",
+     "monthly_requests": 500
+    }
+   },
+   "evidence": {
+    "x": {
+     "A": {
+      "passed": 100,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     },
+     "B": {
+      "passed": 99,
+      "attempted": 100,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 100
+     },
+     "C": {
+      "passed": 50,
+      "attempted": 50,
+      "p50_ms": 1000,
+      "p95_ms": 1000,
+      "latency_n": 50
+     }
+    }
+   },
+   "expected": {
+    "routes": {
+     "x": "A"
+    },
+    "single": "A"
+   }
+  }
+ ]
+}
