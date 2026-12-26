@@ -20,6 +20,8 @@
   const failures = $derived(runs.flatMap((run, m) => run.workflows.flatMap((w: any, wi: number) =>
     w.turns.map((t: any, ti: number) => ({ m, wi, ti, passed: t.passed })).filter((x: any) => !x.passed))))
   let picked = $state<{ m: number; wi: number; ti: number } | null>(null)
+  // A selection belongs to one report; opening another starts again at its first failure.
+  $effect(() => { void report.run_id; picked = null })
   const current = $derived(picked ?? failures[0] ?? (runs.length ? { m: 0, wi: 0, ti: 0 } : null))
   const run = $derived(current ? runs[current.m] : null)
   const workflow = $derived(current && run ? run.workflows[current.wi] : null)

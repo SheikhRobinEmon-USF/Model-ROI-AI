@@ -149,3 +149,20 @@ def test_api_simulates_from_a_saved_benchmark(tmp_path, monkeypatch):
     chat.pop("runs")
     save(chat)
     assert client.post("/studio/routing/simulate", json={**body, "run_id": chat["run_id"]}).status_code == 422
+
+
+def test_invalid_settings_get_a_readable_message(tmp_path, monkeypatch):
+    monkeypatch.setenv("MODELROI_HISTORY_DIR", str(tmp_path / "runs"))
+    monkeypatch.setenv("MODELROI_ENABLE_LOCAL", "true")
+    from modelroi.storage.history import save
+    save(REPORT)
+    client = TestClient(app, base_url="http://127.0.0.1", headers={"origin": "http://127.0.0.1"})
+    tiers = {**DOC["default_tiers"], "standard": {**DOC["default_tiers"]["standard"], "min_cases": None}}
+    body = {"run_id": REPORT["run_id"], "prices": {}, "tiers": tiers, "categories": {"math": {"tier": "standard", "monthly_requests": 10}}}
+    reply = client.post("/studio/routing/simulate", json=body)
+    assert reply.status_code == 422 and reply.json()["detail"] == "Standard tier minimum cases: enter a whole number."
+    reply = client.post("/studio/routing/simulate", json={**body, "tiers": DOC["default_tiers"],
+                                                          "categories": {"math": {"tier": "standard", "monthly_requests": None}}})
+    assert reply.json()["detail"] == "math monthly requests: enter a whole number."
+    reply = client.post("/studio/routing/simulate", json={**body, "tiers": DOC["default_tiers"], "prices": {"qwen3:4b": -1}})
+    assert reply.json()["detail"] == "Prices cannot be negative."

@@ -22,6 +22,8 @@
   let open = $state('')
   let timer: ReturnType<typeof setTimeout> | undefined
   let loadedFor = ''
+  // Only the newest request may update the screen, even if an older one answers later.
+  let latest = 0
 
   $effect(() => {
     const id = report?.run_id
@@ -37,7 +39,9 @@
   })
 
   const payload = $derived(setup ? {
-    run_id: setup.run_id, categories,
+    run_id: setup.run_id,
+    // A cleared volume means no requests rather than an error.
+    categories: Object.fromEntries(Object.entries(categories).map(([k, c]) => [k, { ...c, monthly_requests: Number.isFinite(c.monthly_requests) ? Math.max(0, Math.round(c.monthly_requests)) : 0 }])),
     tiers: Object.fromEntries(Object.entries(tiers).map(([k, t]: [string, any]) => [k, { ...t, max_p95_ms: t.max_p95_ms || null }])),
     prices: Object.fromEntries(Object.entries(prices).map(([m, v]) => [m, typeof v === 'number' && Number.isFinite(v) ? v / 1000 : null])),
   } : null)
@@ -48,10 +52,13 @@
     const text = JSON.stringify(body)
     clearTimeout(timer)
     timer = setTimeout(async () => {
+      const ticket = ++latest
       working = true
-      try { result = await api('routing/simulate', post(JSON.parse(text))); problem = '' }
-      catch (e) { problem = e instanceof Error ? e.message : String(e) }
-      finally { working = false }
+      try {
+        const value = await api('routing/simulate', post(JSON.parse(text)))
+        if (ticket === latest) { result = value; problem = '' }
+      } catch (e) { if (ticket === latest) problem = e instanceof Error ? e.message : String(e) }
+      finally { if (ticket === latest) working = false }
     }, 250)
   })
 

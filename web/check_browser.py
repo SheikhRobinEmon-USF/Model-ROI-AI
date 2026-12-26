@@ -255,6 +255,12 @@ with sync_playwright() as pw:
     sim.get_by_label('Price per 1,000 requests for Qwen3 4B').fill('')
     expect(sim.get_by_label('Routes by category').filter(visible=True)).to_contain_text('No qualifying model')
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # A cleared volume counts as zero requests, not an error.
+    sim.get_by_label('Price per 1,000 requests for Qwen3 4B').fill('0.2')
+    sim.get_by_label('Monthly requests for Value and unit checks').fill('')
+    p.wait_for_timeout(700)
+    assert sim.get_by_role('alert').count()==0
+    expect(sim.get_by_label('Routes by category').filter(visible=True)).to_contain_text('0/month')
 
     # Workflow replay: local only, workflow choice required, failed turns open their exact answer and rule.
     p.route('**/studio/workflows',lambda r:r.fulfill(json=dict(set_id='workflow-replay',set_version='workflows-v1',set_sha256='9'*64,

@@ -17,7 +17,7 @@ from modelroi.evaluation_policy import Gates, rank_runs
 from contextlib import contextmanager
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 from functools import partial
 from modelroi.providers import custom, hosted
 from modelroi.graders.quality import rating, comparison_summary
@@ -581,6 +581,28 @@ def historical_workflows():
     return workflow_analytics()
 
 
+FIELD_NAMES = {"min_success": "minimum success", "min_cases": "minimum cases", "max_p95_ms": "maximum p95",
+               "monthly_requests": "monthly requests", "basis": "evidence", "tier": "risk tier"}
+
+
+def readable(exc: ValidationError) -> str:
+    """The first invalid setting in plain words, e.g. 'Standard tier minimum cases: enter a whole number.'"""
+    error = exc.errors()[0]
+    loc = [str(part) for part in error["loc"]]
+    if loc and loc[0] == "tiers" and len(loc) > 2:
+        where = f"{loc[1].capitalize()} tier {FIELD_NAMES.get(loc[2], loc[2])}"
+    elif loc and loc[0] == "categories" and len(loc) > 2:
+        where = f"{loc[1].replace('_', ' ')} {FIELD_NAMES.get(loc[2], loc[2])}"
+    elif loc and loc[0] == "prices" and len(loc) > 1:
+        where = f"Price for {loc[1]}"
+    else:
+        where = " ".join(loc) or "Settings"
+    kind = error["type"]
+    what = ("enter a whole number" if kind.startswith("int") else "enter a number" if kind.startswith("float")
+            else error["msg"].removeprefix("Value error, ").rstrip(".").lower())
+    return f"{where}: {what}." if loc else error["msg"].removeprefix("Value error, ")
+
+
 def routing_report(run_id: UUID):
     report = saved(run_id)
     try:
@@ -618,8 +640,8 @@ def routing_simulate(body: RoutingRequest):
         raise HTTPException(422, "This run has no cases for " + ", ".join(unknown) + ".")
     try:
         policy = Policy(tiers=body.tiers, categories=body.categories, prices=body.prices)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
+    except ValidationError as exc:
+        raise HTTPException(422, readable(exc)) from None
     return {"run_id": str(body.run_id), "model_id": report.get("model_id"), "started_at": report.get("started_at"),
             "evidence_type": report.get("evidence_type"), "evidence": evidence,
             **simulate(evidence, models, policy)}
