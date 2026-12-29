@@ -64,7 +64,7 @@
       <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink"><PackagePlus size={19} aria-hidden="true" /></span>
       <div class="min-w-0 flex-1">
         <h2 class="text-lg font-semibold">Add a model</h2>
-        <p class="mt-0.5 text-[13.5px] text-muted">Bring your own model into the comparison. Files and weights stay on this computer, inside Ollama.</p>
+        <p class="mt-0.5 text-[13.5px] text-muted">Add a model to compare. Files stay on this computer, in Ollama.</p>
       </div>
       <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Close" disabled={!!job} onclick={close}><X size={16} aria-hidden="true" /></button>
     </div>

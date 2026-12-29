@@ -79,7 +79,7 @@
     {#if working}<i class="spinner" aria-hidden="true"></i>{/if}
     <button class="btn btn-sm" disabled={!result} onclick={exportJson}><Download size={14} aria-hidden="true" />Export routing JSON</button>
   </div>
-  <p class="mb-4 max-w-[78ch] text-[13.5px] text-muted">Send each task category to the cheapest model that meets its requirement on this run's measured cases, instead of one model for everything. A model below the bar is never chosen because it is cheaper.</p>
+  <p class="mb-4 max-w-[78ch] text-[13.5px] text-muted">Route each task category to the cheapest model that meets its requirement on this run's cases.</p>
 
   {#if problem && !setup}
     <p class="flex gap-2 rounded-xl bg-bad-soft px-3 py-2.5 text-[13px] text-bad" role="alert"><CircleAlert size={15} class="mt-0.5 shrink-0" aria-hidden="true" />{problem}</p>
@@ -133,7 +133,7 @@
                 <input class="field num !min-h-8 !w-24 !py-1 text-right text-[13px]" type="number" min="0" step="0.01" placeholder="Unknown" aria-label="Price per 1,000 requests for {name(m)}" bind:value={prices[m]} /></label>
             {/each}
           </div>
-          <p class="mt-1.5 text-[11.5px] text-faint">Local models start at $0 in provider fees; hardware and electricity are not included. Leave a price empty if unknown: that model cannot be routed to.</p>
+          <p class="mt-1.5 text-[11.5px] text-faint">Local models default to $0 (hardware and power excluded). A model with no price is not routed to.</p>
         </fieldset>
       </div>
     </div>
@@ -162,7 +162,7 @@
       </div>
       {#if r.unrouted_requests}
         <p class="mt-3 flex gap-2 rounded-xl border border-bad/40 bg-bad-soft px-3 py-2.5 text-[13px]" role="note"><ShieldAlert size={15} class="mt-0.5 shrink-0 text-bad" aria-hidden="true" />
-          <span><strong class="num">{r.unrouted_requests.toLocaleString()}</strong> monthly requests have no qualifying model. They need human handling or more evidence; they are never sent to a cheaper model that missed the bar.</span></p>
+          <span><strong class="num">{r.unrouted_requests.toLocaleString()}</strong> monthly requests have no qualifying model and stay unrouted.</span></p>
       {/if}
 
       {#snippet why(c: any)}

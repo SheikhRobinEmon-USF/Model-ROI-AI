@@ -9,5 +9,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -e '.[dev]'
+      - run: ruff check src tests scripts web/*.py
+      - run: ruff format --check src tests scripts web/*.py
       - run: pytest -q
       - run: python scripts/build_hospital_ops_suite.py --check

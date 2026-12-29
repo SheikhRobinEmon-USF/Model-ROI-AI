@@ -57,7 +57,7 @@ comparison. Local provider fees exclude hardware and electricity.
 
 Each model uses its own recent turns as limited conversation context. User messages and references
 do not train model weights. Budgets for standard, extended and hosted long context are described in
-[setup.md](setup.md#longer-follow-up-context-on-macos).
+[setup.md](setup.md#conversation-context).
 
 ## Run records
 
@@ -69,7 +69,7 @@ SQLite stores saved turns, report details, chat metadata and benchmark measureme
 transactions. History lists read indexed summaries without loading full answers. DuckDB powers
 **History → Analyze saved benchmarks**, calculating pooled pass counts, mean judge grades and median
 latency across saved runs. See
-[migration and backup instructions](setup.md#local-storage-and-migration).
+[storage and backup](setup.md#storage-and-backup).
 
 ## Frozen Hospital Ops suite
 
@@ -87,8 +87,7 @@ See [hospital_ops_benchmark.md](hospital_ops_benchmark.md) for the cases, proven
 
 ## Routing simulator
 
-The simulator applies the recommendation policy of the implementation contract (section 6.4) per
-task category of a saved benchmark:
+The simulator applies these rules to each task category of a saved benchmark:
 
 - A model can serve a category only with at least the tier's minimum cases, an observed success rate
   at or above the requirement, a known price and, if set, a p95 latency within the limit.
@@ -128,15 +127,11 @@ See [workflow_replay.md](workflow_replay.md).
 
 ## Limits
 
-- These are exploratory relative scores on draft cases. Human-reviewed references, repeated trials
-  and independent validation are still needed for release decisions.
-- No comparative model winner is claimed.
+- Scores on draft cases are exploratory. Release decisions need human-reviewed references, repeated
+  trials and an independent holdout.
 - Latency is machine-specific and exploratory with fewer than 100 observations.
 - Zero provider API fees do not imply zero electricity or hardware cost.
 - Hospital cases are synthetic arithmetic examples, not independently verified CMS facts. The
   current graders do not implement the entire financial grounding specification.
 - Source-grounding grades are judge assessments, not measured hallucination rates.
-- Time-to-first-token requires token streaming, repeated-run consistency needs repeated trials, and
-  safety or tool-use pass rates need labeled tasks and instrumentation. The dashboard does not
-  estimate those quantities from a single answer.
-- Simulated provider tests are not evidence of actual model performance.
+- Time to first token, run-to-run consistency and safety or tool-use pass rates are not measured.

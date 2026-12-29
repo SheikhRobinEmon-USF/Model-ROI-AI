@@ -4,6 +4,7 @@ Every workflow is three to five user turns, each with deterministic checks. ``lo
 validates the file strictly and returns it with its SHA-256, so every replay report names the exact
 fixture set, workflow versions and turn IDs it ran.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -101,8 +102,22 @@ def select(fixtures: WorkflowSet, workflow_ids: list[str] | None) -> list[Workfl
 
 def catalogue(fixtures: WorkflowSet, sha256: str) -> dict:
     """What the studio shows when choosing workflows."""
-    return {"set_id": fixtures.set_id, "set_version": fixtures.set_version, "set_sha256": sha256,
-            "frozen_on": fixtures.frozen_on, "evidence_label": fixtures.evidence_label,
-            "workflows": [{"workflow_id": w.workflow_id, "version": w.version, "title": w.title, "domain": w.domain,
-                           "description": w.description, "turns": len(w.turns),
-                           "checks": sum(len(t.checks) for t in w.turns)} for w in fixtures.workflows]}
+    return {
+        "set_id": fixtures.set_id,
+        "set_version": fixtures.set_version,
+        "set_sha256": sha256,
+        "frozen_on": fixtures.frozen_on,
+        "evidence_label": fixtures.evidence_label,
+        "workflows": [
+            {
+                "workflow_id": w.workflow_id,
+                "version": w.version,
+                "title": w.title,
+                "domain": w.domain,
+                "description": w.description,
+                "turns": len(w.turns),
+                "checks": sum(len(t.checks) for t in w.turns),
+            }
+            for w in fixtures.workflows
+        ],
+    }

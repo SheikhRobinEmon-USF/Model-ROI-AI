@@ -1,10 +1,11 @@
 """Transactional local history and compact benchmark measurements."""
-from contextlib import contextmanager
+
 import json
 import logging
 import os
-from pathlib import Path
 import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
 from uuid import UUID
 
 
@@ -22,24 +23,55 @@ def _write(db, report):
     if report.get("evidence_type") == "workflow_replay":
         summary["suite"] = "Workflow replay"
     if report.get("evidence_type") == "custom_prompt":
-        summary.update(title=" ".join(report["prompt"].split())[:75], parent_id=report.get("parent_id"),
-                       chat_name=report.get("chat_name"), pinned=report.get("pinned"))
-    db.execute("INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?)", (
-        run_id, report["started_at"], json.dumps(summary), json.dumps(report, allow_nan=False)))
+        summary.update(
+            title=" ".join(report["prompt"].split())[:75],
+            parent_id=report.get("parent_id"),
+            chat_name=report.get("chat_name"),
+            pinned=report.get("pinned"),
+        )
+    db.execute(
+        "INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?)",
+        (run_id, report["started_at"], json.dumps(summary), json.dumps(report, allow_nan=False)),
+    )
     db.execute("DELETE FROM measurements WHERE run_id=?", (run_id,))
     db.execute("DELETE FROM workflow_turns WHERE run_id=?", (run_id,))
     if report.get("evidence_type") == "workflow_replay":
-        db.executemany("INSERT INTO workflow_turns VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
-            (run_id, run["model_id"], workflow["workflow_id"], workflow["version"], turn["turn_id"], turn["index"],
-             int(bool(turn["passed"])), turn.get("failed_check"), turn.get("reason"), turn.get("response_sha256"),
-             turn.get("latency_ms") if turn.get("status") == "completed" else None)
-            for run in report["runs"] for workflow in run["workflows"] for turn in workflow["turns"]))
+        db.executemany(
+            "INSERT INTO workflow_turns VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                (
+                    run_id,
+                    run["model_id"],
+                    workflow["workflow_id"],
+                    workflow["version"],
+                    turn["turn_id"],
+                    turn["index"],
+                    int(bool(turn["passed"])),
+                    turn.get("failed_check"),
+                    turn.get("reason"),
+                    turn.get("response_sha256"),
+                    turn.get("latency_ms") if turn.get("status") == "completed" else None,
+                )
+                for run in report["runs"]
+                for workflow in run["workflows"]
+                for turn in workflow["turns"]
+            ),
+        )
     for run in report.get("runs", [report]):
         rows = run.get("results", [])
-        db.executemany("INSERT INTO measurements VALUES (?, ?, ?, ?, ?)", (
-            (run_id, run["model_id"], int(bool(row.get("passed"))),
-             (row.get("judge") or {}).get("score"), row.get("latency_ms") if row.get("status") == "completed" else None)
-            for row in rows))
+        db.executemany(
+            "INSERT INTO measurements VALUES (?, ?, ?, ?, ?)",
+            (
+                (
+                    run_id,
+                    run["model_id"],
+                    int(bool(row.get("passed"))),
+                    (row.get("judge") or {}).get("score"),
+                    row.get("latency_ms") if row.get("status") == "completed" else None,
+                )
+                for row in rows
+            ),
+        )
     return run_id
 
 
@@ -49,15 +81,19 @@ def connection():
     db = sqlite3.connect(folder / "history.sqlite3", timeout=30)
     try:
         # Added after the first schema version, before any write, so new and older history files both work.
-        db.execute("CREATE TABLE IF NOT EXISTS workflow_turns(run_id TEXT, model TEXT, workflow_id TEXT, workflow_version INTEGER, "
-                   "turn_id TEXT, turn_index INTEGER, passed INTEGER, failed_check TEXT, reason TEXT, response_sha256 TEXT, latency REAL)")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS workflow_turns(run_id TEXT, model TEXT, workflow_id TEXT, workflow_version INTEGER, "
+            "turn_id TEXT, turn_index INTEGER, passed INTEGER, failed_check TEXT, reason TEXT, response_sha256 TEXT, latency REAL)"
+        )
         db.execute("CREATE INDEX IF NOT EXISTS turns_by_run ON workflow_turns(run_id)")
         if db.execute("PRAGMA user_version").fetchone()[0] == 0:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("PRAGMA user_version").fetchone()[0] == 0:
                 db.execute("CREATE TABLE runs(id TEXT PRIMARY KEY, started TEXT, summary TEXT, report TEXT)")
                 db.execute("CREATE INDEX recent ON runs(started DESC)")
-                db.execute("CREATE TABLE measurements(run_id TEXT, model TEXT, passed INTEGER, score REAL, latency REAL)")
+                db.execute(
+                    "CREATE TABLE measurements(run_id TEXT, model TEXT, passed INTEGER, score REAL, latency REAL)"
+                )
                 db.execute("CREATE INDEX by_run ON measurements(run_id)")
                 for path in folder.glob("*.json"):
                     try:
@@ -118,14 +154,20 @@ def delete_chat(leaf):
 def benchmark_analytics():
     # Import only on a dashboard request; the offline query needs no DuckDB extensions.
     import duckdb
+
     with connection() as db, duckdb.connect(config={"threads": 1, "memory_limit": "128MB"}) as analysis:
-        analysis.execute("CREATE TABLE cases(run_id VARCHAR, model VARCHAR, passed INTEGER, score DOUBLE, latency DOUBLE)")
+        analysis.execute(
+            "CREATE TABLE cases(run_id VARCHAR, model VARCHAR, passed INTEGER, score DOUBLE, latency DOUBLE)"
+        )
         rows = db.execute("SELECT run_id, model, passed, score, latency FROM measurements")
         while batch := rows.fetchmany(1000):
-            analysis.execute("""
+            analysis.execute(
+                """
                 INSERT INTO cases SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[]),
                     unnest(?::INTEGER[]), unnest(?::DOUBLE[]), unnest(?::DOUBLE[])
-            """, [list(column) for column in zip(*batch)])
+            """,
+                [list(column) for column in zip(*batch, strict=True)],
+            )
         result = analysis.execute("""
             SELECT model, count(DISTINCT run_id) AS runs, count(*) AS attempts,
                    sum(passed) AS passed, count(score) AS graded, avg(score) AS mean_grade,
@@ -133,16 +175,21 @@ def benchmark_analytics():
             FROM cases GROUP BY model ORDER BY model
         """)
         keys = [col[0] for col in result.description]
-        return [dict(zip(keys, row)) for row in result.fetchall()]
+        return [dict(zip(keys, row, strict=True)) for row in result.fetchall()]
 
 
 def workflow_analytics():
     """Pooled workflow replay outcomes per model: completion, turn pass rate and where workflows first failed."""
     import duckdb
+
     with connection() as db, duckdb.connect(config={"threads": 1, "memory_limit": "128MB"}) as analysis:
-        analysis.execute("CREATE TABLE turns(run_id VARCHAR, model VARCHAR, workflow_id VARCHAR, workflow_version INTEGER, "
-                         "turn_index INTEGER, passed INTEGER, latency DOUBLE)")
-        rows = db.execute("SELECT run_id, model, workflow_id, workflow_version, turn_index, passed, latency FROM workflow_turns")
+        analysis.execute(
+            "CREATE TABLE turns(run_id VARCHAR, model VARCHAR, workflow_id VARCHAR, workflow_version INTEGER, "
+            "turn_index INTEGER, passed INTEGER, latency DOUBLE)"
+        )
+        rows = db.execute(
+            "SELECT run_id, model, workflow_id, workflow_version, turn_index, passed, latency FROM workflow_turns"
+        )
         while batch := rows.fetchmany(1000):
             analysis.executemany("INSERT INTO turns VALUES (?, ?, ?, ?, ?, ?, ?)", batch)
         result = analysis.execute("""

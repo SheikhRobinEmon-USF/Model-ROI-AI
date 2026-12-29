@@ -4,6 +4,7 @@ A turn passes only when its answer is one JSON object (a single fenced block is 
 required check passes. Results keep the expected and actual value of each check, so a reviewer can
 see exactly which rule failed.
 """
+
 from __future__ import annotations
 
 from modelroi.graders.exact import parse
@@ -34,7 +35,9 @@ def same(actual, expected, tolerance: float = 0.0) -> bool:
     if isinstance(expected, dict):
         return actual.keys() == expected.keys() and all(same(actual[k], expected[k], tolerance) for k in expected)
     if isinstance(expected, list):
-        return len(actual) == len(expected) and all(same(a, e, tolerance) for a, e in zip(actual, expected, strict=True))
+        return len(actual) == len(expected) and all(
+            same(a, e, tolerance) for a, e in zip(actual, expected, strict=True)
+        )
     return actual == expected
 
 
@@ -45,8 +48,17 @@ def evaluate(output: str, checks: list[dict]) -> dict:
     except (ValueError, TypeError):
         answer, fenced = None, False
     if not isinstance(answer, dict):
-        results = [{"check_id": "json_object", "rule": "json_object", "path": None, "expected": "one JSON object",
-                    "actual": None, "passed": False, "required": True}]
+        results = [
+            {
+                "check_id": "json_object",
+                "rule": "json_object",
+                "path": None,
+                "expected": "one JSON object",
+                "actual": None,
+                "passed": False,
+                "required": True,
+            }
+        ]
         return {"passed": False, "failed_check": "json_object", "checks": results, "json_fenced": False}
     results = []
     for check in checks:
@@ -60,8 +72,17 @@ def evaluate(output: str, checks: list[dict]) -> dict:
             passed = actual is _MISSING or actual is None
         else:
             passed = actual is not _MISSING and same(actual, expected, tolerance)
-        results.append({"check_id": check["check_id"], "rule": check["rule"], "path": check["path"], "expected": expected,
-                        "actual": None if actual is _MISSING else actual, "missing": actual is _MISSING,
-                        "passed": passed, "required": check.get("required", True)})
+        results.append(
+            {
+                "check_id": check["check_id"],
+                "rule": check["rule"],
+                "path": check["path"],
+                "expected": expected,
+                "actual": None if actual is _MISSING else actual,
+                "missing": actual is _MISSING,
+                "passed": passed,
+                "required": check.get("required", True),
+            }
+        )
     failed = next((r["check_id"] for r in results if r["required"] and not r["passed"]), None)
     return {"passed": failed is None, "failed_check": failed, "checks": results, "json_fenced": fenced}

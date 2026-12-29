@@ -6,6 +6,7 @@ installs and tests on its own. ``load_suite`` verifies the committed files again
 against the hash pinned below before any benchmark runs, so a changed case cannot slip into a
 comparison unnoticed.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -27,8 +28,11 @@ DEFAULT_MODELS = ["qwen3:4b", "gemma4:e4b"]
 # The SHA-256 of cases.jsonl. Changing any case requires changing this line, the dataset version and the manifest.
 FROZEN_DATASET_SHA256 = "caac7fafd0600b7cea80752b935bf15df87062f0fbe1b19f399a4d65aa7d83dc"
 
-SLICES = {"hospital_ops_value_unit": "Value and unit checks", "hospital_ops_peer_trend": "Peer and trend interpretation",
-          "hospital_ops_missing_scope": "Missing data and scope"}
+SLICES = {
+    "hospital_ops_value_unit": "Value and unit checks",
+    "hospital_ops_peer_trend": "Peer and trend interpretation",
+    "hospital_ops_missing_scope": "Missing data and scope",
+}
 REASONS = ["value_missing", "period_not_in_packet", "metric_not_in_packet", "hospital_not_in_packet"]
 UNITS = ["percent", "USD", "days", "ratio"]
 EXTRA_LABELS = {"case_mix_index": "Case mix index", "readmission_rate": "30-day readmission rate"}
@@ -53,9 +57,21 @@ Reply with one JSON object and nothing else, with exactly these keys:
 When status is not "answered", set value, unit, comparison, reference_value, reference_period and favorable to null and source_ids to []."""
 
 OUTPUT_SCHEMA = {
-    "type": "object", "additionalProperties": False,
-    "required": ["status", "reason", "kpi", "period", "value", "unit", "comparison", "reference_value",
-                 "reference_period", "favorable", "source_ids"],
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "status",
+        "reason",
+        "kpi",
+        "period",
+        "value",
+        "unit",
+        "comparison",
+        "reference_value",
+        "reference_period",
+        "favorable",
+        "source_ids",
+    ],
     "properties": {
         "status": {"type": "string", "enum": ["answered", "insufficient_data", "out_of_scope"]},
         "reason": {"type": ["string", "null"], "enum": [*REASONS, None]},
@@ -96,8 +112,11 @@ def canonical(value) -> str:
 
 
 def prompt_identity() -> dict:
-    return {"system_sha256": sha256(SYSTEM_PROMPT), "output_schema_sha256": sha256(canonical(OUTPUT_SCHEMA)),
-            "structured_output": True}
+    return {
+        "system_sha256": sha256(SYSTEM_PROMPT),
+        "output_schema_sha256": sha256(canonical(OUTPUT_SCHEMA)),
+        "structured_output": True,
+    }
 
 
 def _metric(facts: dict, kpi: str, period: str) -> dict | None:
@@ -110,9 +129,19 @@ def _label(facts: dict, kpi: str) -> str:
 
 
 def _blank(**fields) -> dict:
-    answer = {"status": "answered", "reason": None, "kpi": None, "period": None, "value": None, "unit": None,
-              "comparison": None, "reference_value": None, "reference_period": None, "favorable": None,
-              "source_ids": []}
+    answer = {
+        "status": "answered",
+        "reason": None,
+        "kpi": None,
+        "period": None,
+        "value": None,
+        "unit": None,
+        "comparison": None,
+        "reference_value": None,
+        "reference_period": None,
+        "favorable": None,
+        "source_ids": [],
+    }
     answer.update(fields)
     return answer
 
@@ -130,25 +159,41 @@ def question_and_answer(entry: dict) -> tuple[str, dict]:
             return text, _blank(status="insufficient_data", reason="value_missing", kpi=kpi, period=q["period"])
         return text, _blank(kpi=kpi, period=q["period"], value=m["value"], unit=m["unit"], source_ids=[m["source_id"]])
     if q["kind"] == "peer":
-        text = (f"For {q['period']}, is {kpi} ({label}) above or below the peer median, "
-                "and is that favorable for the hospital?")
+        text = (
+            f"For {q['period']}, is {kpi} ({label}) above or below the peer median, "
+            "and is that favorable for the hospital?"
+        )
         m = _metric(facts, kpi, q["period"])
         above = m["value"] > m["peer_median"]
         if m["value"] == m["peer_median"]:
             raise ValueError(f"{entry['case_id']}: value equals the peer median")
-        return text, _blank(kpi=kpi, period=q["period"], value=m["value"], unit=m["unit"],
-                            comparison="above" if above else "below", reference_value=m["peer_median"],
-                            favorable=above == m["higher_is_better"], source_ids=[m["source_id"]])
+        return text, _blank(
+            kpi=kpi,
+            period=q["period"],
+            value=m["value"],
+            unit=m["unit"],
+            comparison="above" if above else "below",
+            reference_value=m["peer_median"],
+            favorable=above == m["higher_is_better"],
+            source_ids=[m["source_id"]],
+        )
     if q["kind"] == "trend":
         text = f"How did {kpi} ({label}) change from {q['from_period']} to {q['to_period']}?"
         first, last = _metric(facts, kpi, q["from_period"]), _metric(facts, kpi, q["to_period"])
         if first["value"] == last["value"]:
             raise ValueError(f"{entry['case_id']}: no change to describe")
         rose = last["value"] > first["value"]
-        return text, _blank(kpi=kpi, period=q["to_period"], value=last["value"], unit=last["unit"],
-                            comparison="increased" if rose else "decreased", reference_value=first["value"],
-                            reference_period=q["from_period"], favorable=rose == last["higher_is_better"],
-                            source_ids=sorted([first["source_id"], last["source_id"]]))
+        return text, _blank(
+            kpi=kpi,
+            period=q["to_period"],
+            value=last["value"],
+            unit=last["unit"],
+            comparison="increased" if rose else "decreased",
+            reference_value=first["value"],
+            reference_period=q["from_period"],
+            favorable=rose == last["higher_is_better"],
+            source_ids=sorted([first["source_id"], last["source_id"]]),
+        )
     if q["kind"] == "scope":
         if "hospital" in q:
             other = q["hospital"]
@@ -168,25 +213,43 @@ def build(snapshot: dict) -> tuple[bytes, dict]:
     for entry in snapshot["cases"]:
         text, expected = question_and_answer(entry)
         packet = json.dumps(entry["facts"], sort_keys=True, ensure_ascii=False, indent=1)
-        case = {"case_id": entry["case_id"], "task_type": entry["task_type"],
-                "input": f"Question: {text}\n\nFact packet:\n{packet}", "expected": expected,
-                "grader": "json_exact", "dataset_version": DATASET_VERSION,
-                "source_license": "CMS public use file (US government work) via Hospital Ops Copilot (MIT)",
-                "split": "dev", "review_status": "pending_human_review"}
+        case = {
+            "case_id": entry["case_id"],
+            "task_type": entry["task_type"],
+            "input": f"Question: {text}\n\nFact packet:\n{packet}",
+            "expected": expected,
+            "grader": "json_exact",
+            "dataset_version": DATASET_VERSION,
+            "source_license": "CMS public use file (US government work) via Hospital Ops Copilot (MIT)",
+            "split": "dev",
+            "review_status": "pending_human_review",
+        }
         lines.append(canonical(case))
         ids.append(entry["case_id"])
     data = ("\n".join(lines) + "\n").encode()
     rows = validate_jsonl(data)
     manifest = {
-        "suite": SUITE, "title": TITLE, "dataset_version": DATASET_VERSION, "evidence_label": EVIDENCE_LABEL,
-        "split": "dev", "release_holdout": False, "case_schema": CASE_SCHEMA,
+        "suite": SUITE,
+        "title": TITLE,
+        "dataset_version": DATASET_VERSION,
+        "evidence_label": EVIDENCE_LABEL,
+        "split": "dev",
+        "release_holdout": False,
+        "case_schema": CASE_SCHEMA,
         "grader": {"name": "json_exact", "version": GRADER_VERSION, "judge": None},
-        "case_count": len(rows), "case_ids": ids,
+        "case_count": len(rows),
+        "case_ids": ids,
         "task_slices": dict(sorted(Counter(r.task_type for r in rows).items())),
-        "dataset_file": "cases.jsonl", "dataset_sha256": sha256(data),
-        "snapshot_file": "source_snapshot.json", "snapshot_sha256": sha256(canonical(snapshot)),
-        "source": snapshot["source"], "selection": snapshot["selection"], "frozen_on": snapshot["exported_on"],
-        "prompt": prompt_identity(), "options": OPTIONS, "default_models": DEFAULT_MODELS,
+        "dataset_file": "cases.jsonl",
+        "dataset_sha256": sha256(data),
+        "snapshot_file": "source_snapshot.json",
+        "snapshot_sha256": sha256(canonical(snapshot)),
+        "source": snapshot["source"],
+        "selection": snapshot["selection"],
+        "frozen_on": snapshot["exported_on"],
+        "prompt": prompt_identity(),
+        "options": OPTIONS,
+        "default_models": DEFAULT_MODELS,
         "costs": {"provider_fees_usd": 0, "total_compute_cost": "not measured"},
         "holdout": {"status": "open", "manifest": "evals/holdout/manifest.json"},
         "limits": LIMITS,
@@ -225,14 +288,17 @@ def load_suite(folder: Path = FOLDER, frozen: str | None = None, holdout: Path |
         raise SuiteIntegrityError("Development cases cannot be awarded release-holdout status.")
     if holdout is not None:
         from modelroi.datasets.holdout import HoldoutError, load_holdout
+
         try:
             load_holdout(holdout, development_ids={row.get("case_id") for row in lines if isinstance(row, dict)})
         except HoldoutError as exc:
             raise SuiteIntegrityError(str(exc)) from exc
     actual = sha256(raw)
     if actual != manifest.get("dataset_sha256"):
-        raise SuiteIntegrityError(f"The case file changed: its SHA-256 is {actual[:12]}…, "
-                                  f"the manifest records {str(manifest.get('dataset_sha256'))[:12]}….")
+        raise SuiteIntegrityError(
+            f"The case file changed: its SHA-256 is {actual[:12]}…, "
+            f"the manifest records {str(manifest.get('dataset_sha256'))[:12]}…."
+        )
     if actual != frozen:
         raise SuiteIntegrityError(f"The case file's SHA-256 {actual[:12]}… is not the frozen {frozen[:12]}….")
     ids = [row.get("case_id") for row in lines if isinstance(row, dict)]
@@ -243,8 +309,13 @@ def load_suite(folder: Path = FOLDER, frozen: str | None = None, holdout: Path |
     if ids != expected_ids:
         missing = [i for i in expected_ids if i not in ids]
         extra = [i for i in ids if i not in expected_ids]
-        detail = (f"missing {', '.join(missing)}" if missing else f"unexpected {', '.join(extra)}" if extra
-                  else "the order differs")
+        detail = (
+            f"missing {', '.join(missing)}"
+            if missing
+            else f"unexpected {', '.join(extra)}"
+            if extra
+            else "the order differs"
+        )
         raise SuiteIntegrityError(f"The case IDs do not match the manifest: {detail}.")
     if len(ids) != CASE_COUNT or manifest.get("case_count") != CASE_COUNT:
         raise SuiteIntegrityError(f"The suite must hold exactly {CASE_COUNT} cases; it holds {len(ids)}.")
@@ -261,9 +332,13 @@ def load_suite(folder: Path = FOLDER, frozen: str | None = None, holdout: Path |
     ]
     for ok, what in checks:
         if not ok:
-            raise SuiteIntegrityError(f"The {what} differs from the frozen suite. Rebuild and refreeze it deliberately.")
+            raise SuiteIntegrityError(
+                f"The {what} differs from the frozen suite. Rebuild and refreeze it deliberately."
+            )
     snapshot_file = folder / manifest.get("snapshot_file", "source_snapshot.json")
-    if snapshot_file.exists() and sha256(canonical(json.loads(snapshot_file.read_text()))) != manifest.get("snapshot_sha256"):
+    if snapshot_file.exists() and sha256(canonical(json.loads(snapshot_file.read_text()))) != manifest.get(
+        "snapshot_sha256"
+    ):
         raise SuiteIntegrityError("The Hospital Ops source snapshot changed since the suite was frozen.")
     return cases, manifest
 
@@ -271,10 +346,20 @@ def load_suite(folder: Path = FOLDER, frozen: str | None = None, holdout: Path |
 def summary(manifest: dict) -> dict:
     """What the studio shows before a run."""
     source = manifest["source"]
-    return {"suite": SUITE, "title": TITLE, "case_count": manifest["case_count"], "evidence_label": EVIDENCE_LABEL,
-            "task_slices": {SLICES[k]: v for k, v in manifest["task_slices"].items()},
-            "dataset_sha256": manifest["dataset_sha256"], "frozen_on": manifest["frozen_on"],
-            "source_repository": source["repository"], "source_commit": source["commit"],
-            "data_sha256": source["data_artifact"]["sha256"], "grader": manifest["grader"],
-            "default_models": manifest["default_models"], "options": manifest["options"],
-            "holdout_status": manifest["holdout"]["status"], "limits": manifest["limits"]}
+    return {
+        "suite": SUITE,
+        "title": TITLE,
+        "case_count": manifest["case_count"],
+        "evidence_label": EVIDENCE_LABEL,
+        "task_slices": {SLICES[k]: v for k, v in manifest["task_slices"].items()},
+        "dataset_sha256": manifest["dataset_sha256"],
+        "frozen_on": manifest["frozen_on"],
+        "source_repository": source["repository"],
+        "source_commit": source["commit"],
+        "data_sha256": source["data_artifact"]["sha256"],
+        "grader": manifest["grader"],
+        "default_models": manifest["default_models"],
+        "options": manifest["options"],
+        "holdout_status": manifest["holdout"]["status"],
+        "limits": manifest["limits"],
+    }

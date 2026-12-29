@@ -1,4 +1,5 @@
 """Acceptance tests for the risk-weighted routing simulator."""
+
 import json
 import math
 from pathlib import Path
@@ -62,8 +63,9 @@ def test_every_route_meets_its_requirement_and_cheaper_models_were_ineligible(fi
         for other in category["candidates"]:
             if other["model"] == chosen["model"] or other["eligible"]:
                 if other["eligible"] and other["model"] != chosen["model"]:
-                    assert (other["cost_per_success"] if other["cost_per_success"] is not None else math.inf) \
-                        >= (chosen["cost_per_success"] if chosen["cost_per_success"] is not None else math.inf)
+                    assert (other["cost_per_success"] if other["cost_per_success"] is not None else math.inf) >= (
+                        chosen["cost_per_success"] if chosen["cost_per_success"] is not None else math.inf
+                    )
                 continue
             assert other["reasons"], other
 
@@ -102,22 +104,45 @@ def test_provisional_routes_are_labelled():
     result = simulate(fixture["evidence"], fixture["models"], policy(fixture))
     assert result["categories"][0]["route_status"] == "provisional" and result["routing"]["provisional_categories"] == 1
     certified = next(f for f in FIXTURES if f["fixture_id"] == "f03-high-both-certified")
-    assert simulate(certified["evidence"], certified["models"], policy(certified))["categories"][0]["route_status"] == "qualified"
+    assert (
+        simulate(certified["evidence"], certified["models"], policy(certified))["categories"][0]["route_status"]
+        == "qualified"
+    )
 
 
 def test_policy_validation():
     with pytest.raises(ValueError, match="high tier"):
-        Policy(tiers={"standard": DOC["default_tiers"]["standard"]}, categories={"x": {"tier": "high", "monthly_requests": 1}}, prices={})
+        Policy(
+            tiers={"standard": DOC["default_tiers"]["standard"]},
+            categories={"x": {"tier": "high", "monthly_requests": 1}},
+            prices={},
+        )
     with pytest.raises(ValueError, match="negative"):
         Policy(tiers=DOC["default_tiers"], categories={"x": {"tier": "high", "monthly_requests": 1}}, prices={"A": -1})
 
 
-REPORT = {"run_id": "00000000-0000-4000-8000-000000000001", "started_at": "2026-12-26T00:00:00Z", "model_id": "A / B",
-          "evidence_type": "matched_local_comparison",
-          "runs": [{"model_id": m, "results": [{"case_id": f"c{i}", "task_type": "math" if i < 6 else "coding",
-                                                "passed": m == "qwen3:4b" or i % 2 == 0, "status": "completed",
-                                                "latency_ms": 1000 + 10 * i} for i in range(12)]}
-                   for m in ("qwen3:4b", "gemma4:e4b")]}
+REPORT = {
+    "run_id": "00000000-0000-4000-8000-000000000001",
+    "started_at": "2026-12-26T00:00:00Z",
+    "model_id": "A / B",
+    "evidence_type": "matched_local_comparison",
+    "runs": [
+        {
+            "model_id": m,
+            "results": [
+                {
+                    "case_id": f"c{i}",
+                    "task_type": "math" if i < 6 else "coding",
+                    "passed": m == "qwen3:4b" or i % 2 == 0,
+                    "status": "completed",
+                    "latency_ms": 1000 + 10 * i,
+                }
+                for i in range(12)
+            ],
+        }
+        for m in ("qwen3:4b", "gemma4:e4b")
+    ],
+}
 
 
 def test_evidence_comes_from_saved_case_results():
@@ -132,11 +157,18 @@ def test_api_simulates_from_a_saved_benchmark(tmp_path, monkeypatch):
     monkeypatch.setenv("MODELROI_HISTORY_DIR", str(tmp_path / "runs"))
     monkeypatch.setenv("MODELROI_ENABLE_LOCAL", "true")
     from modelroi.storage.history import save
+
     save(REPORT)
     client = TestClient(app, base_url="http://127.0.0.1", headers={"origin": "http://127.0.0.1"})
-    body = {"run_id": REPORT["run_id"], "prices": {"qwen3:4b": 0.002, "gemma4:e4b": 0.001},
-            "categories": {"math": {"tier": "standard", "monthly_requests": 7500}, "coding": {"tier": "high", "monthly_requests": 2500}},
-            "tiers": DOC["default_tiers"]}
+    body = {
+        "run_id": REPORT["run_id"],
+        "prices": {"qwen3:4b": 0.002, "gemma4:e4b": 0.001},
+        "categories": {
+            "math": {"tier": "standard", "monthly_requests": 7500},
+            "coding": {"tier": "high", "monthly_requests": 2500},
+        },
+        "tiers": DOC["default_tiers"],
+    }
     with patch("modelroi.graders.quality.judge_request", side_effect=AssertionError("no judge")):
         result = client.post("/studio/routing/simulate", json=body).json()
         defaults = client.get(f"/studio/routing/{REPORT['run_id']}").json()
@@ -144,8 +176,20 @@ def test_api_simulates_from_a_saved_benchmark(tmp_path, monkeypatch):
     assert routes == {"math": "qwen3:4b", "coding": None}
     assert result["run_id"] == REPORT["run_id"] and result["evidence"]["math"]["gemma4:e4b"]["passed"] == 3
     assert defaults["categories"] == ["coding", "math"] and defaults["models"] == ["qwen3:4b", "gemma4:e4b"]
-    assert client.post("/studio/routing/simulate", json={**body, "categories": {"art": {"tier": "standard", "monthly_requests": 1}}}).status_code == 422
-    chat = {**REPORT, "run_id": "00000000-0000-4000-8000-000000000002", "evidence_type": "custom_prompt", "prompt": "x", "answers": []}
+    assert (
+        client.post(
+            "/studio/routing/simulate",
+            json={**body, "categories": {"art": {"tier": "standard", "monthly_requests": 1}}},
+        ).status_code
+        == 422
+    )
+    chat = {
+        **REPORT,
+        "run_id": "00000000-0000-4000-8000-000000000002",
+        "evidence_type": "custom_prompt",
+        "prompt": "x",
+        "answers": [],
+    }
     chat.pop("runs")
     save(chat)
     assert client.post("/studio/routing/simulate", json={**body, "run_id": chat["run_id"]}).status_code == 422
@@ -155,14 +199,28 @@ def test_invalid_settings_get_a_readable_message(tmp_path, monkeypatch):
     monkeypatch.setenv("MODELROI_HISTORY_DIR", str(tmp_path / "runs"))
     monkeypatch.setenv("MODELROI_ENABLE_LOCAL", "true")
     from modelroi.storage.history import save
+
     save(REPORT)
     client = TestClient(app, base_url="http://127.0.0.1", headers={"origin": "http://127.0.0.1"})
     tiers = {**DOC["default_tiers"], "standard": {**DOC["default_tiers"]["standard"], "min_cases": None}}
-    body = {"run_id": REPORT["run_id"], "prices": {}, "tiers": tiers, "categories": {"math": {"tier": "standard", "monthly_requests": 10}}}
+    body = {
+        "run_id": REPORT["run_id"],
+        "prices": {},
+        "tiers": tiers,
+        "categories": {"math": {"tier": "standard", "monthly_requests": 10}},
+    }
     reply = client.post("/studio/routing/simulate", json=body)
     assert reply.status_code == 422 and reply.json()["detail"] == "Standard tier minimum cases: enter a whole number."
-    reply = client.post("/studio/routing/simulate", json={**body, "tiers": DOC["default_tiers"],
-                                                          "categories": {"math": {"tier": "standard", "monthly_requests": None}}})
+    reply = client.post(
+        "/studio/routing/simulate",
+        json={
+            **body,
+            "tiers": DOC["default_tiers"],
+            "categories": {"math": {"tier": "standard", "monthly_requests": None}},
+        },
+    )
     assert reply.json()["detail"] == "math monthly requests: enter a whole number."
-    reply = client.post("/studio/routing/simulate", json={**body, "tiers": DOC["default_tiers"], "prices": {"qwen3:4b": -1}})
+    reply = client.post(
+        "/studio/routing/simulate", json={**body, "tiers": DOC["default_tiers"], "prices": {"qwen3:4b": -1}}
+    )
     assert reply.json()["detail"] == "Prices cannot be negative."

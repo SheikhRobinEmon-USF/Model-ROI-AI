@@ -35,43 +35,63 @@ flowchart TB
 
 ## Design decisions
 
-**One bundle, one process.** FastAPI serves the built studio from `web/dist` and the `/studio` API
+### One bundle, one process
+
+FastAPI serves the built studio from `web/dist` and the `/studio` API
 from the same origin. The launcher needs Python and Ollama only; Node.js is a development
 dependency. The bundle is committed, and CI fails if a rebuild differs from it.
 
-**Local by default, and guarded.** The `/studio` routes answer only when the launcher sets
+### Local by default, and guarded
+
+The `/studio` routes answer only when the launcher sets
 `MODELROI_ENABLE_LOCAL=true` and the request comes from `localhost` or `127.0.0.1`. POST requests
 must carry a matching `Origin`, so another site open in the browser cannot start a run.
 
-**One evaluation at a time.** A process-wide lock rejects a second run with HTTP 409. Ollama runs
+### One evaluation at a time
+
+A process-wide lock rejects a second run with HTTP 409. Ollama runs
 candidates sequentially, which keeps memory pressure predictable on a laptop and makes latency
 figures comparable between models in the same run.
 
-**Progress comes from the server.** A run streams `status`, `answer`, `complete` and `error` events
+### Progress comes from the server
+
+A run streams `status`, `answer`, `complete` and `error` events
 as newline-delimited JSON. The studio shows the stage the server reports (prepare, generate, grade,
 save) and never estimates completion.
 
-**Measured checks and judged quality stay separate.** `graders/exact.py` decides pass or miss from
+### Measured checks and judged quality stay separate
+
+`graders/exact.py` decides pass or miss from
 expected values and JSON structure. `graders/quality.py` asks a judge model for a 0 to 10 grade with
 a reason and per-dimension scores. Rankings use the measured task success; the judge's grade is
 shown beside it, never mixed into it.
 
-**The judge is a different model from the candidates.** Local mode grades with `gpt-oss:20b`;
+### The judge is a different model from the candidates
+
+Local mode grades with `gpt-oss:20b`;
 hosted mode grades with GPT-OSS 120B on Groq. The judge's identity and rubric version are saved with
 every grade, and older holistic grades keep their original meaning.
 
-**Each model keeps its own conversation.** A follow-up sends each candidate a bounded slice of its
+### Each model keeps its own conversation
+
+A follow-up sends each candidate a bounded slice of its
 own earlier answers (`chat_context.py`), so one model never sees another's output.
 
-**History is transactional.** Runs are written to SQLite in a single transaction, with an indexed
+### History is transactional
+
+Runs are written to SQLite in a single transaction, with an indexed
 summary row so lists load without reading full answers. DuckDB is opened only for the pooled trends
 query and closed afterwards.
 
-**Hosted routes are fixed.** `providers/hosted.py` maps each hosted responder to one provider and
+### Hosted routes are fixed
+
+`providers/hosted.py` maps each hosted responder to one provider and
 one environment variable. There is no fallback to a different or paid model, and keys stay on the
 server.
 
-**Your own weights go through Ollama, not around it.** An uploaded GGUF file is streamed to disk
+### Your own weights go through Ollama, not around it
+
+An uploaded GGUF file is streamed to disk
 while its SHA-256 is computed, pushed to Ollama's blob store under that digest and registered with
 `/api/create`. The studio never loads weights itself, so an imported model runs exactly like a
 built-in one. Downloads by name relay Ollama's own pull progress, and closing the connection
@@ -97,7 +117,8 @@ cancels the pull.
 | `src/modelroi/api/studio.py` | `/studio` routes, streaming, benchmark orchestration |
 | `src/modelroi/providers/` | Ollama client, hosted routes, user-added models |
 | `src/modelroi/graders/` | Exact checks and judge grading |
-| `src/modelroi/execution/` | Benchmark runner, run scope, budget ledger (not yet wired to a provider runner) |
+| `src/modelroi/execution/` | Benchmark runner and run-scoped progress events |
+| `src/modelroi/comparison.py`, `prompt_compare.py` | Matched benchmark orchestration and prompt comparison |
 | `src/modelroi/evaluation_policy.py` | Thresholds and weighted ranking |
 | `src/modelroi/storage/history.py` | SQLite history and DuckDB analytics |
 | `src/modelroi/routing.py` | Risk-weighted routing: per-category eligibility, cheapest qualifying model, single-model baseline |
@@ -108,6 +129,3 @@ cancels the pull.
 | `src/modelroi/datasets/holdout.py` | Release holdout gate rules |
 | `src/modelroi/execution/environment.py` | Machine and Ollama version recorded with frozen-suite and replay runs |
 | `scripts/export_hospital_ops_snapshot.py` | Adapter run in Hospital Ops' environment to export pinned engine outputs |
-
-Earlier decisions and their sources are recorded in [decision_log.md](decision_log.md). The original
-plan and historical baseline are in [implementation_contract.md](implementation_contract.md).

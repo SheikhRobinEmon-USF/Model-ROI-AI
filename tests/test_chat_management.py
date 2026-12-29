@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
+
 from modelroi.api.main import app
 from modelroi.storage.history import save
 
@@ -11,8 +12,16 @@ def test_manage_chat_without_removing_shared_turns(tmp_path, monkeypatch):
     client = TestClient(app, base_url="http://127.0.0.1", headers={"Origin": "http://127.0.0.1"})
     root, left, right, other = [str(uuid4()) for _ in range(4)]
     for turn, parent in [(root, None), (left, root), (right, root), (other, None)]:
-        save(dict(run_id=turn, parent_id=parent, evidence_type="custom_prompt", prompt="Question",
-                  started_at="2026-11-08", model_id="qwen3:4b"))
+        save(
+            dict(
+                run_id=turn,
+                parent_id=parent,
+                evidence_type="custom_prompt",
+                prompt="Question",
+                started_at="2026-11-08",
+                model_id="qwen3:4b",
+            )
+        )
     path = "/studio/chats/" + left
     for action in ["rename", "pin", "unpin", "pin"]:
         assert client.post(path, json={"action": action, "title": "My chat"}).is_success

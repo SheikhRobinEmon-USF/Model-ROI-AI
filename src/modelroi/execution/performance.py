@@ -1,4 +1,5 @@
 """Request-scoped reuse of model inventory and anonymous judge decisions."""
+
 from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
@@ -10,6 +11,7 @@ class RunState:
     inventory: list | None = None
     verdicts: dict = field(default_factory=dict)
     notify: object = None
+
 
 current = ContextVar("modelroi_run", default=None)
 

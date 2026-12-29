@@ -1,59 +1,74 @@
 """Local studio API, enabled only by the desktop launcher."""
-from modelroi.chat_context import chat_budget
-import os
+
+import hashlib
 import json
-from queue import Queue
-from threading import Thread
-from fastapi.responses import StreamingResponse
-from starlette.concurrency import run_in_threadpool
-from modelroi.execution.performance import current, run_scope, emit, rate_once
+import os
+import shutil
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from functools import partial
+from itertools import combinations
 from pathlib import Path
+from queue import Queue
+from threading import Lock, Thread
 from typing import Literal
 from uuid import UUID
-from threading import Lock
-from itertools import combinations
-from modelroi.evaluation import paired_exact
-from modelroi.evaluation_policy import Gates, rank_runs
-from contextlib import contextmanager
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ValidationError, model_validator
-from functools import partial
-from modelroi.providers import custom, hosted
-from modelroi.graders.quality import rating, comparison_summary
+from starlette.concurrency import run_in_threadpool
+
+from modelroi.chat_context import chat_budget
+from modelroi.comparison import MODELS, compare, mix_workloads
+from modelroi.datasets import hospital_ops
 from modelroi.datasets.analytical import analytical_cases
 from modelroi.datasets.attachments import extract
 from modelroi.datasets.validate import validate_jsonl
-from modelroi.execution.local_run import run
-from modelroi.providers.local import delete, generate, installed_match, ollama_error, push_blob, request, stream
-from modelroi.storage.history import directory
-from modelroi.datasets import hospital_ops
+from modelroi.datasets.workflows import catalogue, load_workflows
+from modelroi.datasets.workflows import select as select_workflows
+from modelroi.evaluation import paired_exact
+from modelroi.evaluation_policy import Gates, rank_runs
 from modelroi.execution.environment import machine, ollama_version
-from datetime import datetime, timezone
-import hashlib
-import shutil
-from modelroi.storage.history import benchmark_analytics, delete_chat, load, list_runs, save, workflow_analytics
-from modelroi.datasets.workflows import catalogue, load_workflows, select as select_workflows
-from modelroi.execution.replay import replay, summary_text as replay_summary
+from modelroi.execution.local_run import run
+from modelroi.execution.performance import current, emit, rate_once, run_scope
+from modelroi.execution.replay import replay
+from modelroi.execution.replay import summary_text as replay_summary
+from modelroi.graders.quality import comparison_summary, rating
+from modelroi.prompt_compare import evaluate, grade_remaining
+from modelroi.providers import custom, hosted
+from modelroi.providers.local import delete, generate, installed_match, ollama_error, push_blob, request, stream
 from modelroi.routing import DEFAULT_TIERS, Policy, evidence_from_report, simulate
-from modelroi.ui.comparison import MODELS, compare, mix_workloads
-from modelroi.ui.prompt_compare import evaluate, grade_remaining
+from modelroi.storage.history import (
+    benchmark_analytics,
+    delete_chat,
+    directory,
+    list_runs,
+    load,
+    save,
+    workflow_analytics,
+)
 
 
 def private(req: Request):
-    host = req.headers.get("host","")
-    if os.environ.get("MODELROI_ENABLE_LOCAL","").lower() != "true" or host.split(":")[0] not in {"localhost","127.0.0.1"}:
-        raise HTTPException(403,"Start the local launcher to use the studio.")
+    host = req.headers.get("host", "")
+    if os.environ.get("MODELROI_ENABLE_LOCAL", "").lower() != "true" or host.split(":")[0] not in {
+        "localhost",
+        "127.0.0.1",
+    }:
+        raise HTTPException(403, "Start the local launcher to use the studio.")
     if req.method == "POST" and req.headers.get("origin") != f"http://{host}":
-        raise HTTPException(403,"Use the local studio tab.")
+        raise HTTPException(403, "Use the local studio tab.")
+
 
 router = APIRouter(prefix="/studio", dependencies=[Depends(private)])
 lock = Lock()
 
+
 @contextmanager
 def exclusive():
     if not lock.acquire(False):
-        raise HTTPException(409,"Another evaluation is running.")
+        raise HTTPException(409, "Another evaluation is running.")
     try:
         if current.get() is None:
             with run_scope():
@@ -66,7 +81,8 @@ def exclusive():
 
 class Settings(BaseModel):
     hosted_judge: bool = False
-    models: list[str] = Field(min_length=1,max_length=5)
+    models: list[str] = Field(min_length=1, max_length=5)
+
     @model_validator(mode="after")
     def known_models(self):
         ids = set(self.models)
@@ -85,32 +101,49 @@ class Settings(BaseModel):
                 raise ValueError("Refresh the model list and select an installed custom model.")
         return self
 
+
 class Question(Settings):
     long_context: bool = False
     reference_answer: str = Field(default="", max_length=4000)
     parent_id: UUID | None = None
-    prompt: str = Field(min_length=1,max_length=8000)
+    prompt: str = Field(min_length=1, max_length=8000)
+
 
 class Benchmark(Settings):
     gates: Gates = Field(default_factory=Gates)
-    suite: Literal["analytical","standard","hospital_ops_model_choice"]
-    count: int = Field(ge=1,le=50)
+    suite: Literal["analytical", "standard", "hospital_ops_model_choice"]
+    count: int = Field(ge=1, le=50)
     category: str = "all"
+
 
 @router.get("/models")
 def models():
     try:
-        tags = request("/api/tags").get("models",[])
+        tags = request("/api/tags").get("models", [])
     except OSError:
         tags = []
-    return [{"id":tag,"name":name,"installed":bool(installed_match(tag,tags))} for tag,name in MODELS.items()] + [
-        {"id": tag, "name": route.label, "provider": route.provider, "installed": hosted.configured(route),
-         "judge_ready": hosted.configured(hosted.JUDGE_ROUTE)} for tag, route in hosted.ROUTES.items()] + custom.inventory(tags, MODELS)
+    return (
+        [{"id": tag, "name": name, "installed": bool(installed_match(tag, tags))} for tag, name in MODELS.items()]
+        + [
+            {
+                "id": tag,
+                "name": route.label,
+                "provider": route.provider,
+                "installed": hosted.configured(route),
+                "judge_ready": hosted.configured(hosted.JUDGE_ROUTE),
+            }
+            for tag, route in hosted.ROUTES.items()
+        ]
+        + custom.inventory(tags, MODELS)
+    )
+
 
 SUITE_TIMEOUT_SECONDS = 300
 OLLAMA_DOWN = "Ollama is not responding. Open the Ollama app, then try again."
-GGUF_HELP = ("That file is not a GGUF model. Export or convert your weights to GGUF first, "
-             "for example with llama.cpp's convert_hf_to_gguf.py.")
+GGUF_HELP = (
+    "That file is not a GGUF model. Export or convert your weights to GGUF first, "
+    "for example with llama.cpp's convert_hf_to_gguf.py."
+)
 
 
 def ollama_failure(exc, fallback):
@@ -152,8 +185,11 @@ def deploy(body: ModelDeployment):
         if not body.instructions.strip():
             raise HTTPException(422, "Enter instructions for this responder.")
         try:
-            result = request("/api/create", {"model": target, "from": body.base,
-                             "system": body.instructions.strip(), "stream": False}, timeout=600)
+            result = request(
+                "/api/create",
+                {"model": target, "from": body.base, "system": body.instructions.strip(), "stream": False},
+                timeout=600,
+            )
         except (OSError, ValueError) as exc:
             raise ollama_failure(exc, "Ollama could not load the base model.") from exc
         if result.get("status") != "success":
@@ -180,13 +216,15 @@ async def upload_model(req: Request, name: str):
         declared = int(req.headers.get("content-length") or 0)
         # The file exists twice until Ollama has copied it into its own store.
         if declared and shutil.disk_usage(folder).free < 2 * declared:
-            raise HTTPException(507, f"Not enough free disk space. Importing this model needs about {2 * declared / 1e9:.1f} GB free.")
+            raise HTTPException(
+                507, f"Not enough free disk space. Importing this model needs about {2 * declared / 1e9:.1f} GB free."
+            )
         staged = folder / "model.part"
         digest, size = hashlib.sha256(), 0
         try:
             with staged.open("wb") as target:
                 async for part in req.stream():
-                    if size < 4 and not (b"GGUF"[size:size + len(part)] == part[:4 - size]):
+                    if size < 4 and not (b"GGUF"[size : size + len(part)] == part[: 4 - size]):
                         raise HTTPException(422, GGUF_HELP)
                     digest.update(part)
                     target.write(part)
@@ -243,9 +281,11 @@ class ModelPull(BaseModel):
 @router.post("/live/models/pull")
 def pull_model(body: ModelPull):
     """Download a model through Ollama, relaying its progress line by line."""
+
     def lines():
         def event(**fields):
             return json.dumps(fields) + "\n"
+
         if not lock.acquire(False):
             yield event(event="error", message="Another evaluation is running.")
             return
@@ -254,15 +294,23 @@ def pull_model(body: ModelPull):
                 if update.get("error"):
                     yield event(event="error", message="Ollama could not download that model: " + str(update["error"]))
                     return
-                yield event(event="progress", status=update.get("status", ""), completed=update.get("completed"), total=update.get("total"))
+                yield event(
+                    event="progress",
+                    status=update.get("status", ""),
+                    completed=update.get("completed"),
+                    total=update.get("total"),
+                )
             match = installed_match(body.model, request("/api/tags").get("models", [])) or {}
             name = match.get("name") or body.model
             yield event(event="complete", model={"id": name if name in MODELS else custom.PREFIX + name, "name": name})
         except OSError as exc:
             detail = ollama_error(exc)
-            yield event(event="error", message="Ollama could not download that model: " + detail if detail else OLLAMA_DOWN)
+            yield event(
+                event="error", message="Ollama could not download that model: " + detail if detail else OLLAMA_DOWN
+            )
         finally:
             lock.release()
+
     return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
 
@@ -304,8 +352,7 @@ def prompt(body: Question):
             result = evaluate(body.prompt, body.models, previous, history_chars=24000)
             result["context_mode"] = "hosted_long"
         else:
-            result = (evaluate(body.prompt, body.models, previous) if previous
-                      else evaluate(body.prompt, body.models))
+            result = evaluate(body.prompt, body.models, previous) if previous else evaluate(body.prompt, body.models)
         if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
             result["judge_model"] = hosted.JUDGE
         if body.reference_answer.strip():
@@ -316,6 +363,7 @@ def prompt(body: Question):
         emit("status", phase="save", message="Saving results to local history")
         save(result)
         return result
+
 
 def add_slices(result):
     """Pass counts per task type, so a difference can be traced to the kind of case behind it."""
@@ -332,14 +380,28 @@ def paired(runs):
     """Exact paired tests between every two runs, Holm-adjusted, with the cases where they disagreed."""
     pairs = []
     for first, second in combinations(runs, 2):
-        disagreements = [{"case_id": a["case_id"], "task_type": a["task_type"],
-                          "first": {"passed": a["passed"], "reason": a.get("reason")},
-                          "second": {"passed": b["passed"], "reason": b.get("reason")}}
-                         for a, b in zip(first["results"], second["results"], strict=True) if a["passed"] != b["passed"]]
+        disagreements = [
+            {
+                "case_id": a["case_id"],
+                "task_type": a["task_type"],
+                "first": {"passed": a["passed"], "reason": a.get("reason")},
+                "second": {"passed": b["passed"], "reason": b.get("reason")},
+            }
+            for a, b in zip(first["results"], second["results"], strict=True)
+            if a["passed"] != b["passed"]
+        ]
         left = sum(d["first"]["passed"] for d in disagreements)
         right = len(disagreements) - left
-        pairs.append({"first": first["model_id"], "second": second["model_id"], "first_only": left,
-                      "second_only": right, "p": paired_exact(left, right), "disagreements": disagreements})
+        pairs.append(
+            {
+                "first": first["model_id"],
+                "second": second["model_id"],
+                "first_only": left,
+                "second_only": right,
+                "p": paired_exact(left, right),
+                "disagreements": disagreements,
+            }
+        )
     adjusted = 0
     for i, pair in enumerate(sorted(pairs, key=lambda pair: pair["p"])):
         adjusted = max(adjusted, min(1, (len(pairs) - i) * pair["p"]))
@@ -356,24 +418,48 @@ def decide(runs, pair):
     """A model choice only when the paired evidence supports one; otherwise say it is inconclusive."""
     a, b = ({**run, "model_id": display_name(run["model_id"])} for run in runs)
     n = a["attempted_cases"]
-    failed = sum(r["status"] == "failed" or r.get("reason") == "output_truncated" for run in runs for r in run["results"])
-    note = (f" Counts include {failed} attempts that produced no usable answer (timeout, error or truncation), "
-            "scored as misses." if failed else "")
-    scope = (f" This applies to these {n} development cases only, is not independent ground truth and claims no "
-             "overall superiority; the release holdout is still open.")
+    failed = sum(
+        r["status"] == "failed" or r.get("reason") == "output_truncated" for run in runs for r in run["results"]
+    )
+    note = (
+        f" Counts include {failed} attempts that produced no usable answer (timeout, error or truncation), "
+        "scored as misses."
+        if failed
+        else ""
+    )
+    scope = (
+        f" This applies to these {n} development cases only, is not independent ground truth and claims no "
+        "overall superiority; the release holdout is still open."
+    )
     if pair["holm_p"] < 0.05 and a["successful_cases"] != b["successful_cases"]:
         lead, trail = (a, b) if a["successful_cases"] > b["successful_cases"] else (b, a)
         preferred = next(run["model_id"] for run in runs if display_name(run["model_id"]) == lead["model_id"])
-        return {"status": "difference_detected", "preferred": preferred, "p": pair["p"],
-                "statement": (f"{lead['model_id']} passed {lead['successful_cases']} of {n} cases and "
-                              f"{trail['model_id']} passed {trail['successful_cases']}. The paired exact test on the "
-                              f"{len(pair['disagreements'])} cases where they disagreed found a difference "
-                              f"(p = {pair['p']:.3f}).") + scope + note}
-    return {"status": "inconclusive", "preferred": None, "p": pair["p"],
-            "statement": (f"Inconclusive. {a['model_id']} passed {a['successful_cases']} of {n} cases and "
-                          f"{b['model_id']} passed {b['successful_cases']}. They disagreed on "
-                          f"{len(pair['disagreements'])} cases, which does not support choosing a model "
-                          f"(paired exact p = {pair['p']:.3f}).") + scope + note}
+        return {
+            "status": "difference_detected",
+            "preferred": preferred,
+            "p": pair["p"],
+            "statement": (
+                f"{lead['model_id']} passed {lead['successful_cases']} of {n} cases and "
+                f"{trail['model_id']} passed {trail['successful_cases']}. The paired exact test on the "
+                f"{len(pair['disagreements'])} cases where they disagreed found a difference "
+                f"(p = {pair['p']:.3f})."
+            )
+            + scope
+            + note,
+        }
+    return {
+        "status": "inconclusive",
+        "preferred": None,
+        "p": pair["p"],
+        "statement": (
+            f"Inconclusive. {a['model_id']} passed {a['successful_cases']} of {n} cases and "
+            f"{b['model_id']} passed {b['successful_cases']}. They disagreed on "
+            f"{len(pair['disagreements'])} cases, which does not support choosing a model "
+            f"(paired exact p = {pair['p']:.3f})."
+        )
+        + scope
+        + note,
+    }
 
 
 def installed_models(ids):
@@ -386,34 +472,61 @@ def installed_models(ids):
             tag = custom.tag_for(model)
             raise HTTPException(422, f"{tag} is not installed. In Terminal run: ollama pull {tag}")
         details = entry.get("details") or {}
-        models.append({"id": model, "tag": entry.get("name") or entry.get("model"), "digest": entry.get("digest"),
-                       "family": details.get("family"), "parameters": details.get("parameter_size"),
-                       "quantization": details.get("quantization_level")})
+        models.append(
+            {
+                "id": model,
+                "tag": entry.get("name") or entry.get("model"),
+                "digest": entry.get("digest"),
+                "family": details.get("family"),
+                "parameters": details.get("parameter_size"),
+                "quantization": details.get("quantization_level"),
+            }
+        )
     return models
 
 
 def frozen_benchmark(body):
     """Run the frozen Hospital Ops suite: two local models, identical inputs, deterministic grading, no judge."""
     if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
-        raise HTTPException(422, "The Hospital Ops suite runs on local models only. Hosted responders and hosted grading are not allowed.")
+        raise HTTPException(
+            422,
+            "The Hospital Ops suite runs on local models only. Hosted responders and hosted grading are not allowed.",
+        )
     if len(body.models) != 2:
         raise HTTPException(422, "Select exactly two local models to compare on the Hospital Ops suite.")
     if body.count != hospital_ops.CASE_COUNT or body.category != "all":
-        raise HTTPException(422, f"The Hospital Ops suite is locked to all {hospital_ops.CASE_COUNT} cases. "
-                                 "Case count and category cannot change it.")
+        raise HTTPException(
+            422,
+            f"The Hospital Ops suite is locked to all {hospital_ops.CASE_COUNT} cases. "
+            "Case count and category cannot change it.",
+        )
     try:
         cases, manifest = hospital_ops.load_suite()
     except hospital_ops.SuiteIntegrityError as exc:
         raise HTTPException(409, f"The frozen suite failed its integrity check, so nothing ran. {exc}") from exc
     models = installed_models(body.models)
-    options = {"system": hospital_ops.SYSTEM_PROMPT, "response_format": hospital_ops.OUTPUT_SCHEMA,
-               "options": hospital_ops.OPTIONS, "timeout": SUITE_TIMEOUT_SECONDS}
-    emit("status", phase="prepare", message=f"Verified the frozen suite · {len(cases)} cases · SHA-256 {manifest['dataset_sha256'][:12]}")
+    options = {
+        "system": hospital_ops.SYSTEM_PROMPT,
+        "response_format": hospital_ops.OUTPUT_SCHEMA,
+        "options": hospital_ops.OPTIONS,
+        "timeout": SUITE_TIMEOUT_SECONDS,
+    }
+    emit(
+        "status",
+        phase="prepare",
+        message=f"Verified the frozen suite · {len(cases)} cases · SHA-256 {manifest['dataset_sha256'][:12]}",
+    )
     environment = {"machine": machine(), "ollama_version": ollama_version()}
-    started = datetime.now(timezone.utc).isoformat()
-    result = compare(cases, body.models, generate_options=options, response_schema=hospital_ops.OUTPUT_SCHEMA,
-                     progress=lambda fraction, model: emit("status", phase="generate",
-                                                           message=f"Evaluating {model} · {fraction:.0%} of generations complete"))
+    started = datetime.now(UTC).isoformat()
+    result = compare(
+        cases,
+        body.models,
+        generate_options=options,
+        response_schema=hospital_ops.OUTPUT_SCHEMA,
+        progress=lambda fraction, model: emit(
+            "status", phase="generate", message=f"Evaluating {model} · {fraction:.0%} of generations complete"
+        ),
+    )
     for model_run in result["runs"]:
         model_run.update(judge_mean=None, judge_count=0, quality_dimensions={})
     add_slices(result)
@@ -421,21 +534,39 @@ def frozen_benchmark(body):
     result["decision"] = decide(result["runs"], result["pairs"][0])
     try:
         from modelroi.datasets.holdout import load_holdout
+
         gate = load_holdout(hospital_ops.HOLDOUT_MANIFEST)["gate"]
     except ValueError:
         gate = "open"
     result.update(
         evidence_type="frozen_local_benchmark",
-        suite={"name": hospital_ops.SUITE, "title": hospital_ops.TITLE, "evidence_label": manifest["evidence_label"],
-               "dataset_version": manifest["dataset_version"], "dataset_sha256": manifest["dataset_sha256"],
-               "case_count": manifest["case_count"], "case_ids": manifest["case_ids"], "frozen_on": manifest["frozen_on"],
-               "source": {"repository": manifest["source"]["repository"], "commit": manifest["source"]["commit"],
-                          "data_sha256": manifest["source"]["data_artifact"]["sha256"]},
-               "grader": manifest["grader"], "prompt": manifest["prompt"],
-               "options": {**hospital_ops.OPTIONS, "timeout_seconds": SUITE_TIMEOUT_SECONDS},
-               "release_holdout": False, "holdout_gate": gate, "limits": manifest["limits"]},
-        run_config={"models": models, "started_at": started, "finished_at": datetime.now(timezone.utc).isoformat(),
-                    **environment},
+        suite={
+            "name": hospital_ops.SUITE,
+            "title": hospital_ops.TITLE,
+            "evidence_label": manifest["evidence_label"],
+            "dataset_version": manifest["dataset_version"],
+            "dataset_sha256": manifest["dataset_sha256"],
+            "case_count": manifest["case_count"],
+            "case_ids": manifest["case_ids"],
+            "frozen_on": manifest["frozen_on"],
+            "source": {
+                "repository": manifest["source"]["repository"],
+                "commit": manifest["source"]["commit"],
+                "data_sha256": manifest["source"]["data_artifact"]["sha256"],
+            },
+            "grader": manifest["grader"],
+            "prompt": manifest["prompt"],
+            "options": {**hospital_ops.OPTIONS, "timeout_seconds": SUITE_TIMEOUT_SECONDS},
+            "release_holdout": False,
+            "holdout_gate": gate,
+            "limits": manifest["limits"],
+        },
+        run_config={
+            "models": models,
+            "started_at": started,
+            "finished_at": datetime.now(UTC).isoformat(),
+            **environment,
+        },
         costs={"provider_fees_usd": 0, "total_compute_cost": "not measured"},
         comparison_summary={"model": "computed from the results (no judge model)", "text": result_text(result)},
     )
@@ -447,8 +578,10 @@ def frozen_benchmark(body):
 def result_text(result):
     slices = []
     for key, label in hospital_ops.SLICES.items():
-        parts = [f"{display_name(run['model_id'])} {run['slices'].get(key, {}).get('passed', 0)}/{run['slices'].get(key, {}).get('attempted', 0)}"
-                 for run in result["runs"]]
+        parts = [
+            f"{display_name(run['model_id'])} {run['slices'].get(key, {}).get('passed', 0)}/{run['slices'].get(key, {}).get('attempted', 0)}"
+            for run in result["runs"]
+        ]
         slices.append(f"{label}: " + ", ".join(parts))
     return result["decision"]["statement"] + " By slice: " + "; ".join(slices) + "."
 
@@ -469,24 +602,44 @@ def benchmark(body: Benchmark):
         if body.suite == hospital_ops.SUITE:
             return frozen_benchmark(body)
         emit("status", phase="prepare", message="Selecting matched benchmark cases")
-        cases=analytical_cases() if body.suite=="analytical" else validate_jsonl((Path(__file__).resolve().parents[3]/"datasets/v1/draft_cases.jsonl").read_bytes())
+        cases = (
+            analytical_cases()
+            if body.suite == "analytical"
+            else validate_jsonl((Path(__file__).resolve().parents[3] / "datasets/v1/draft_cases.jsonl").read_bytes())
+        )
         if body.category != "all":
-            cases=[case for case in cases if case.task_type == body.category]
+            cases = [case for case in cases if case.task_type == body.category]
         if not cases:
-            raise HTTPException(422,"No cases match that category.")
-        cases=mix_workloads(cases)[:body.count]
+            raise HTTPException(422, "No cases match that category.")
+        cases = mix_workloads(cases)[: body.count]
         emit("status", phase="generate", message="Running the first benchmark case")
         remote = body.hosted_judge or any(m in hosted.ROUTES for m in body.models)
         runner = None
         if remote:
+
             def runner(model, prompt):
                 if model in hosted.ROUTES:
                     return hosted.generate(model, prompt)
                 return generate(model, prompt)
-        if len(body.models)>1:
-            result=compare(cases,body.models,generate_fn=runner,progress=lambda fraction,model:emit("status",phase="generate",message=f"Evaluating {model} · {fraction:.0%} of generations complete"))
+
+        if len(body.models) > 1:
+            result = compare(
+                cases,
+                body.models,
+                generate_fn=runner,
+                progress=lambda fraction, model: emit(
+                    "status", phase="generate", message=f"Evaluating {model} · {fraction:.0%} of generations complete"
+                ),
+            )
         else:
-            result=run(cases,model=body.models[0],generate_fn=runner,progress=lambda done,total:emit("status",phase="generate",message=f"Evaluated {done} of {total} cases"))
+            result = run(
+                cases,
+                model=body.models[0],
+                generate_fn=runner,
+                progress=lambda done, total: emit(
+                    "status", phase="generate", message=f"Evaluated {done} of {total} cases"
+                ),
+            )
         if remote:
             result["judge_model"] = hosted.JUDGE
             result["evidence_type"] = "hosted_benchmark"
@@ -499,7 +652,11 @@ def benchmark(body: Benchmark):
                 if not row.get("output", "").strip():
                     continue
                 try:
-                    emit("status", phase="grade", message=f"Grading {model_run['model_id']} · case {index} of {len(model_run['results'])}")
+                    emit(
+                        "status",
+                        phase="grade",
+                        message=f"Grading {model_run['model_id']} · case {index} of {len(model_run['results'])}",
+                    )
                     task = json.dumps({"task": row["input"], "reference_answer": row["expected"]}, ensure_ascii=False)
                     if row.get("done_reason") == "length":
                         task += "\nEvaluator note: the delivered answer was truncated."
@@ -514,15 +671,18 @@ def benchmark(body: Benchmark):
                 for key, value in ((row.get("judge") or {}).get("dimensions") or {}).items():
                     if value is not None:
                         dimension_values.setdefault(key, []).append(value)
-            model_run["quality_dimensions"] = {key: {"mean": sum(values)/len(values), "count": len(values)}
-                                               for key, values in dimension_values.items()}
+            model_run["quality_dimensions"] = {
+                key: {"mean": sum(values) / len(values), "count": len(values)}
+                for key, values in dimension_values.items()
+            }
         add_slices(result)
         if "runs" in result:
-            result["pairs"]=paired(result["runs"])
-            result["ranking"]=rank_runs(result["runs"], body.gates)
+            result["pairs"] = paired(result["runs"])
+            result["ranking"] = rank_runs(result["runs"], body.gates)
         emit("status", phase="save", message="Saving results to local history")
         save(result)
         return result
+
 
 class Replay(Settings):
     workflow_ids: list[str] = Field(default_factory=list, max_length=50)
@@ -539,30 +699,54 @@ def replay_run(body: Replay):
     """Replay fixed multi-turn workflows for each selected local model, one model at a time, with no judge."""
     with exclusive():
         if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
-            raise HTTPException(422, "Workflow replay runs on local models only. Hosted responders and hosted grading are not allowed.")
+            raise HTTPException(
+                422, "Workflow replay runs on local models only. Hosted responders and hosted grading are not allowed."
+            )
         fixtures, digest = load_workflows()
         try:
             workflows = select_workflows(fixtures, body.workflow_ids)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         models = installed_models(body.models)
-        emit("status", phase="prepare", message=f"Replaying {len(workflows)} workflows for {len(models)} "
-                                                f"{'model' if len(models) == 1 else 'models'}, one model at a time")
+        emit(
+            "status",
+            phase="prepare",
+            message=f"Replaying {len(workflows)} workflows for {len(models)} "
+            f"{'model' if len(models) == 1 else 'models'}, one model at a time",
+        )
         environment = {"machine": machine(), "ollama_version": ollama_version()}
         names = {m["id"]: display_name(m["id"]) for m in models}
 
         def progress(model, done, total, workflow_id, turn):
-            emit("status", phase="generate", message=f"{names[model]} · {workflow_id} · turn {turn} · {done} of {total} turns")
+            emit(
+                "status",
+                phase="generate",
+                message=f"{names[model]} · {workflow_id} · turn {turn} · {done} of {total} turns",
+            )
 
         result = replay(workflows, body.models, fixtures.system, progress=progress, names=lambda m: names.get(m, m))
         result["replay"] = {
-            "set_id": fixtures.set_id, "set_version": fixtures.set_version, "set_sha256": digest,
-            "frozen_on": fixtures.frozen_on, "evidence_label": fixtures.evidence_label,
-            "workflows": [{"workflow_id": w.workflow_id, "version": w.version, "title": w.title, "domain": w.domain,
-                           "turns": [{"turn_id": t.turn_id, "user": t.user,
-                                      "checks": [c.model_dump() for c in t.checks]} for t in w.turns]} for w in workflows],
+            "set_id": fixtures.set_id,
+            "set_version": fixtures.set_version,
+            "set_sha256": digest,
+            "frozen_on": fixtures.frozen_on,
+            "evidence_label": fixtures.evidence_label,
+            "workflows": [
+                {
+                    "workflow_id": w.workflow_id,
+                    "version": w.version,
+                    "title": w.title,
+                    "domain": w.domain,
+                    "turns": [
+                        {"turn_id": t.turn_id, "user": t.user, "checks": [c.model_dump() for c in t.checks]}
+                        for t in w.turns
+                    ],
+                }
+                for w in workflows
+            ],
             "system_sha256": hashlib.sha256(fixtures.system.encode()).hexdigest(),
-            "judge": None, "reasoning_stored": False,
+            "judge": None,
+            "reasoning_stored": False,
         }
         result["run_config"] = {"models": models, **environment}
         result["costs"] = {"provider_fees_usd": 0, "total_compute_cost": "not measured"}
@@ -581,8 +765,14 @@ def historical_workflows():
     return workflow_analytics()
 
 
-FIELD_NAMES = {"min_success": "minimum success", "min_cases": "minimum cases", "max_p95_ms": "maximum p95",
-               "monthly_requests": "monthly requests", "basis": "evidence", "tier": "risk tier"}
+FIELD_NAMES = {
+    "min_success": "minimum success",
+    "min_cases": "minimum cases",
+    "max_p95_ms": "maximum p95",
+    "monthly_requests": "monthly requests",
+    "basis": "evidence",
+    "tier": "risk tier",
+}
 
 
 def readable(exc: ValidationError) -> str:
@@ -598,8 +788,13 @@ def readable(exc: ValidationError) -> str:
     else:
         where = " ".join(loc) or "Settings"
     kind = error["type"]
-    what = ("enter a whole number" if kind.startswith("int") else "enter a number" if kind.startswith("float")
-            else error["msg"].removeprefix("Value error, ").rstrip(".").lower())
+    what = (
+        "enter a whole number"
+        if kind.startswith("int")
+        else "enter a number"
+        if kind.startswith("float")
+        else error["msg"].removeprefix("Value error, ").rstrip(".").lower()
+    )
     return f"{where}: {what}." if loc else error["msg"].removeprefix("Value error, ")
 
 
@@ -617,11 +812,15 @@ def routing_report(run_id: UUID):
 def routing_setup(run_id: UUID):
     """What the simulator can route for a saved benchmark: its categories, models and starting settings."""
     report, evidence, models = routing_report(run_id)
-    return {"run_id": str(run_id), "categories": sorted(evidence), "models": models,
-            "cases": {c: max(v["attempted"] for v in evidence[c].values()) for c in sorted(evidence)},
-            "default_tiers": {k: v.model_dump() for k, v in DEFAULT_TIERS.items()},
-            # Local inference has no provider fee; hosted prices must be entered.
-            "default_prices": {m: (None if m in hosted.ROUTES else 0.0) for m in models}}
+    return {
+        "run_id": str(run_id),
+        "categories": sorted(evidence),
+        "models": models,
+        "cases": {c: max(v["attempted"] for v in evidence[c].values()) for c in sorted(evidence)},
+        "default_tiers": {k: v.model_dump() for k, v in DEFAULT_TIERS.items()},
+        # Local inference has no provider fee; hosted prices must be entered.
+        "default_prices": {m: (None if m in hosted.ROUTES else 0.0) for m in models},
+    }
 
 
 class RoutingRequest(BaseModel):
@@ -642,22 +841,28 @@ def routing_simulate(body: RoutingRequest):
         policy = Policy(tiers=body.tiers, categories=body.categories, prices=body.prices)
     except ValidationError as exc:
         raise HTTPException(422, readable(exc)) from None
-    return {"run_id": str(body.run_id), "model_id": report.get("model_id"), "started_at": report.get("started_at"),
-            "evidence_type": report.get("evidence_type"), "evidence": evidence,
-            **simulate(evidence, models, policy)}
+    return {
+        "run_id": str(body.run_id),
+        "model_id": report.get("model_id"),
+        "started_at": report.get("started_at"),
+        "evidence_type": report.get("evidence_type"),
+        "evidence": evidence,
+        **simulate(evidence, models, policy),
+    }
 
 
 @router.post("/extract")
 async def attachment(req: Request, name: str):
-    data=bytearray()
+    data = bytearray()
     async for part in req.stream():
-        if len(data)+len(part)>5_000_000:
-            raise HTTPException(413,"Choose a file under 5 MB.")
+        if len(data) + len(part) > 5_000_000:
+            raise HTTPException(413, "Choose a file under 5 MB.")
         data.extend(part)
     try:
-        return {"excerpt":await run_in_threadpool(extract, name, bytes(data))}
+        return {"excerpt": await run_in_threadpool(extract, name, bytes(data))}
     except Exception as exc:
-        raise HTTPException(422,f"Cannot read file: {exc}") from exc
+        raise HTTPException(422, f"Cannot read file: {exc}") from exc
+
 
 class ChatEdit(BaseModel):
     action: Literal["rename", "pin", "unpin", "delete"]
@@ -690,24 +895,31 @@ def edit_chat(run_id: UUID, body: ChatEdit):
 def history():
     return list_runs()
 
+
 @router.get("/history/{run_id}")
 def saved(run_id: UUID):
     try:
         return load(str(run_id))
     except FileNotFoundError:
-        raise HTTPException(404,"Run no longer available.")
+        raise HTTPException(404, "Run no longer available.") from None
+
 
 @router.post("/history/{run_id}/summary")
 def summarize(run_id: UUID):
     with exclusive():
         report = saved(run_id)
         if "comparison_summary" not in report and report.get("evidence_type") == "workflow_replay":
-            report["comparison_summary"] = {"model": "computed from the results (no judge model)",
-                                            "text": replay_summary(report["runs"], display_name)}
+            report["comparison_summary"] = {
+                "model": "computed from the results (no judge model)",
+                "text": replay_summary(report["runs"], display_name),
+            }
             save(report)
         if "comparison_summary" not in report and report.get("suite", {}).get("name") == hospital_ops.SUITE:
             # Frozen-suite reports never call a judge model, even when an older report lacks its summary.
-            report["comparison_summary"] = {"model": "computed from the results (no judge model)", "text": result_text(report)}
+            report["comparison_summary"] = {
+                "model": "computed from the results (no judge model)",
+                "text": result_text(report),
+            }
             save(report)
         if "comparison_summary" not in report:
             try:
@@ -721,14 +933,15 @@ def summarize(run_id: UUID):
 @router.post("/history/{run_id}/grade")
 def regrade(run_id: UUID):
     with exclusive():
-        result=saved(run_id)
-        if result.get("evidence_type")!="custom_prompt":
-            raise HTTPException(422,"Only prompt runs support rubric grading.")
+        result = saved(run_id)
+        if result.get("evidence_type") != "custom_prompt":
+            raise HTTPException(422, "Only prompt runs support rubric grading.")
         grade_remaining(result)
         result.pop("comparison_summary", None)
         emit("status", phase="save", message="Saving results to local history")
         save(result)
         return result
+
 
 def stream_run(operation, body):
     events = Queue()
@@ -737,9 +950,9 @@ def stream_run(operation, body):
         try:
             with run_scope(events.put):
                 result = operation(body)
-            events.put({"event":"complete", "report":result})
+            events.put({"event": "complete", "report": result})
         except Exception as exc:
-            events.put({"event":"error", "message":str(getattr(exc, "detail", exc))})
+            events.put({"event": "error", "message": str(getattr(exc, "detail", exc))})
         finally:
             events.put(None)
 
@@ -748,12 +961,13 @@ def stream_run(operation, body):
         while (event := events.get()) is not None:
             yield json.dumps(event, allow_nan=False) + "\n"
 
-    return StreamingResponse(lines(), media_type="application/x-ndjson",
-                             headers={"Cache-Control":"no-store"})
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
+
 
 @router.post("/live/prompt")
 def live_prompt(body: Question):
     return stream_run(prompt, body)
+
 
 @router.post("/live/benchmark")
 def live_benchmark(body: Benchmark):

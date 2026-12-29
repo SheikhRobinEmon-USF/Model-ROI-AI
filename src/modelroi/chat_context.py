@@ -1,6 +1,7 @@
 """Prompt history budgets for the local studio."""
-from typing import NamedTuple
+
 import os
+from typing import NamedTuple
 
 
 class ContextBudget(NamedTuple):

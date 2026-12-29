@@ -172,7 +172,7 @@
       <div class="mx-auto flex min-h-full max-w-3xl flex-col justify-center py-6" in:fly={rise()}>
         <p class="eyebrow mb-3 flex items-center gap-2"><span class="live-dot"></span>{studio.mode === 'local' ? 'Local' : 'Hosted'} · {studio.selected.length} {studio.selected.length === 1 ? 'model' : 'models'} selected</p>
         <h2 class="chat-empty gradient-text text-[clamp(2rem,6vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.045em]">What would you like to compare?</h2>
-        <p class="mt-4 max-w-xl text-[15px] text-muted">Ask once. Every selected model answers the same prompt, an independent judge grades each answer, and you see quality next to speed.</p>
+        <p class="mt-4 max-w-xl text-[15px] text-muted">Send one prompt to several models. A separate judge model grades each answer.</p>
         {#if studio.selected.length}
           <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Selected models">{#each studio.selected as id}<li class="chip hue-{studio.hue(id)}"><i class="dot !size-1.5 !shadow-none" aria-hidden="true"></i>{studio.name(id)}</li>{/each}</ul>
         {/if}

@@ -1,4 +1,5 @@
 """Acceptance tests for multi-turn workflow replay."""
+
 import json
 from unittest.mock import patch
 
@@ -6,10 +7,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from modelroi.api.main import app
+from modelroi.chat_context import chat_budget
 from modelroi.datasets.workflows import load_workflows, select
 from modelroi.execution.replay import bounded, replay
 from modelroi.graders.turn_checks import evaluate
-from modelroi.chat_context import chat_budget
 
 FIXTURES, DIGEST = load_workflows()
 WORKFLOWS = FIXTURES.workflows
@@ -32,8 +33,15 @@ class Scripted:
         order = self.queue.setdefault(model, iter([t for w in self.workflows for t in w.turns]))
         turn = next(order)
         assert prompt == turn.user
-        self.calls.append({"model": model, "turn_id": turn.turn_id, "history": json.loads(json.dumps(history)),
-                           "system": system, "options": dict(options)})
+        self.calls.append(
+            {
+                "model": model,
+                "turn_id": turn.turn_id,
+                "history": json.loads(json.dumps(history)),
+                "system": system,
+                "options": dict(options),
+            }
+        )
         wrong = self.fail.get((model, turn.turn_id), self.fail.get(turn.turn_id))
         output = wrong if wrong is not None else json.dumps(answer(turn))
         return {"output": output, "latency_ms": 12.5, "done_reason": "stop", "input_tokens": 100, "output_tokens": 20}
@@ -81,7 +89,12 @@ def test_a_correct_final_answer_cannot_hide_an_earlier_required_failure():
     assert invoice["final_turn_passed"] is True and invoice["passed"] is False
     assert invoice["first_failed_turn"] == "invoice-correction/t1" and invoice["first_failed_check"] == "total"
     failed = invoice["turns"][0]["checks"][2]
-    assert (failed["check_id"], failed["expected"], failed["actual"], failed["passed"]) == ("total", 1248.5, 1428.5, False)
+    assert (failed["check_id"], failed["expected"], failed["actual"], failed["passed"]) == (
+        "total",
+        1248.5,
+        1428.5,
+        False,
+    )
     assert run["summary"]["hidden_failures"] == 1 and run["summary"]["final_turn_passed"] == 2
 
 
@@ -93,7 +106,9 @@ def test_identical_mock_runs_reproduce_results_counts_and_ids():
     for run in first["runs"]:
         assert [w["workflow_id"] for w in run["workflows"]] == [w.workflow_id for w in WORKFLOWS]
         assert [w["version"] for w in run["workflows"]] == [1] * 12
-        assert [t["turn_id"] for w in run["workflows"] for t in w["turns"]] == [t.turn_id for w in WORKFLOWS for t in w.turns]
+        assert [t["turn_id"] for w in run["workflows"] for t in w["turns"]] == [
+            t.turn_id for w in WORKFLOWS for t in w.turns
+        ]
         assert run["summary"]["completed"] == 10 and run["summary"]["turns"] == 36
 
 
@@ -104,7 +119,11 @@ def test_models_keep_separate_bounded_sessions_and_identical_inputs():
     assert not any("QWEN-ONLY" in json.dumps(c["history"]) for c in by_model["gemma4:e4b"])
     assert any("QWEN-ONLY" in json.dumps(c["history"]) for c in by_model["qwen3:4b"])
     for qwen, gemma in zip(by_model["qwen3:4b"], by_model["gemma4:e4b"], strict=True):
-        assert qwen["turn_id"] == gemma["turn_id"] and qwen["system"] == gemma["system"] and qwen["options"] == gemma["options"]
+        assert (
+            qwen["turn_id"] == gemma["turn_id"]
+            and qwen["system"] == gemma["system"]
+            and qwen["options"] == gemma["options"]
+        )
         assert qwen["options"]["num_ctx"] == chat_budget().tokens
     # Every workflow starts from an empty conversation, and later turns see only this model's own earlier answers.
     starts = [c for c in by_model["gemma4:e4b"] if c["turn_id"].endswith("/t1")]
@@ -152,11 +171,11 @@ def test_turn_checks_are_strict_about_types_nulls_and_tolerance():
     assert evaluate('{"n": 1.0}', check)["passed"]
     assert not evaluate('{"n": "1"}', check)["passed"]
     null = [{"check_id": "m", "rule": "equals", "path": "m", "value": None, "required": True}]
-    assert evaluate('{"m": null}', null)["passed"] and evaluate('{}', null)["passed"]
+    assert evaluate('{"m": null}', null)["passed"] and evaluate("{}", null)["passed"]
     assert not evaluate('{"m": 0}', null)["passed"]
     money = [{"check_id": "t", "rule": "equals", "path": "t", "value": 6.8, "tolerance": 0.005, "required": True}]
     assert evaluate('{"t": 6.804}', money)["passed"] and not evaluate('{"t": 6.81}', money)["passed"]
-    assert evaluate("```json\n{\"t\": 6.8}\n```", money)["json_fenced"]
+    assert evaluate('```json\n{"t": 6.8}\n```', money)["json_fenced"]
     optional = [{"check_id": "o", "rule": "equals", "path": "o", "value": 1, "required": False}]
     assert evaluate('{"o": 2}', optional)["passed"]
     with pytest.raises(ValueError, match="Unknown workflow"):
@@ -171,14 +190,20 @@ def studio(tmp_path, monkeypatch):
 
 def test_api_replays_locally_without_a_judge_or_reasoning_and_stores_every_turn(tmp_path, monkeypatch):
     client = studio(tmp_path, monkeypatch)
-    order = {"qwen3:4b": iter([t for w in WORKFLOWS[:3] for t in w.turns]),
-             "gemma4:e4b": iter([t for w in WORKFLOWS[:3] for t in w.turns])}
+    order = {
+        "qwen3:4b": iter([t for w in WORKFLOWS[:3] for t in w.turns]),
+        "gemma4:e4b": iter([t for w in WORKFLOWS[:3] for t in w.turns]),
+    }
     payloads = []
 
     def ollama(path, body=None, timeout=None):
         if path == "/api/tags":
-            return {"models": [{"name": "qwen3:4b", "digest": "a" * 64, "capabilities": ["completion", "thinking"]},
-                               {"name": "gemma4:e4b", "digest": "b" * 64, "capabilities": ["completion"]}]}
+            return {
+                "models": [
+                    {"name": "qwen3:4b", "digest": "a" * 64, "capabilities": ["completion", "thinking"]},
+                    {"name": "gemma4:e4b", "digest": "b" * 64, "capabilities": ["completion"]},
+                ]
+            }
         if path == "/api/version":
             return {"version": "0.40.16"}
         payloads.append(body)
@@ -186,17 +211,24 @@ def test_api_replays_locally_without_a_judge_or_reasoning_and_stores_every_turn(
         output = json.dumps(answer(turn))
         if body["model"] == "gemma4:e4b" and turn.turn_id == "purchase-order-change/t2":
             output = json.dumps({**answer(turn), "gloves_qty": 12})
-        return {"done": True, "done_reason": "stop", "eval_count": 10, "eval_duration": 10**8,
-                "message": {"role": "assistant", "content": output, "thinking": "SECRET-REASONING"}}
+        return {
+            "done": True,
+            "done_reason": "stop",
+            "eval_count": 10,
+            "eval_duration": 10**8,
+            "message": {"role": "assistant", "content": output, "thinking": "SECRET-REASONING"},
+        }
 
     def no_judge(*args, **kwargs):
         raise AssertionError("Workflow replay must not call a judge model.")
 
     ids = [w.workflow_id for w in WORKFLOWS[:3]]
-    with patch("modelroi.providers.local.request", side_effect=ollama), \
-         patch("modelroi.api.studio.request", side_effect=ollama), \
-         patch("modelroi.execution.environment.request", side_effect=ollama), \
-         patch("modelroi.graders.quality.judge_request", side_effect=no_judge):
+    with (
+        patch("modelroi.providers.local.request", side_effect=ollama),
+        patch("modelroi.api.studio.request", side_effect=ollama),
+        patch("modelroi.execution.environment.request", side_effect=ollama),
+        patch("modelroi.graders.quality.judge_request", side_effect=no_judge),
+    ):
         catalogue = client.get("/studio/workflows").json()
         report = client.post("/studio/replay", json={"models": ["qwen3:4b", "gemma4:e4b"], "workflow_ids": ids}).json()
         summary = client.post(f"/studio/history/{report['run_id']}/summary").json()
@@ -219,8 +251,11 @@ def test_api_replays_locally_without_a_judge_or_reasoning_and_stores_every_turn(
     listed = next(r for r in client.get("/studio/history").json() if r["run_id"] == report["run_id"])
     assert listed["suite"] == "Workflow replay"
     from modelroi.storage.history import connection
+
     with connection() as db:
-        rows = db.execute("SELECT count(*), sum(passed) FROM workflow_turns WHERE run_id=?", (report["run_id"],)).fetchone()
+        rows = db.execute(
+            "SELECT count(*), sum(passed) FROM workflow_turns WHERE run_id=?", (report["run_id"],)
+        ).fetchone()
     assert rows == (18, 17)
 
 

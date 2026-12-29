@@ -3,6 +3,7 @@
 The holdout is a separate release dependency: its cases and results never mix with development
 suites, and no development case can ever be listed in it.
 """
+
 from __future__ import annotations
 
 import json
@@ -43,6 +44,8 @@ def load_holdout(path: Path, development_ids: set[str] = frozenset()) -> dict:
     ready = len(cases) >= MINIMUM_CASES and bool(manifest.get("results"))
     manifest["gate"] = "ready" if ready else "open"
     if manifest.get("status") not in ("open", "ready") or (manifest.get("status") == "ready" and not ready):
-        raise HoldoutError(f"The holdout gate cannot be marked ready: it needs at least {MINIMUM_CASES} reviewed "
-                           "cases and recorded results.")
+        raise HoldoutError(
+            f"The holdout gate cannot be marked ready: it needs at least {MINIMUM_CASES} reviewed "
+            "cases and recorded results."
+        )
     return manifest

@@ -1,4 +1,5 @@
 """Provisional ranking of a single matched benchmark, using measured inputs."""
+
 from pydantic import BaseModel, Field
 
 
@@ -30,16 +31,25 @@ def rank_runs(runs, gates):
         entry = {"model": run["model_id"], "reasons": reasons, "score": None}
         entries.append(entry)
         if not reasons:
-            eligible.append((entry, {"quality":run["success_rate"], "latency":latency,
-                "cost":metrics.get("provider_cost_per_success"), "reliability":1-metrics["error_rate"]}))
+            eligible.append(
+                (
+                    entry,
+                    {
+                        "quality": run["success_rate"],
+                        "latency": latency,
+                        "cost": metrics.get("provider_cost_per_success"),
+                        "reliability": 1 - metrics["error_rate"],
+                    },
+                )
+            )
     for key in ("latency", "cost"):
         if key not in weights or not eligible:
             continue
         values = [m[key] for _, m in eligible]
         lo, hi = min(values), max(values)
         for _, m in eligible:
-            m[key] = (hi-m[key])/(hi-lo) if hi > lo else 1
+            m[key] = (hi - m[key]) / (hi - lo) if hi > lo else 1
     for entry, metrics in eligible:
-        entry["score"] = round(100*sum(metrics[k]*w for k,w in weights.items())/sum(weights.values()), 1)
+        entry["score"] = round(100 * sum(metrics[k] * w for k, w in weights.items()) / sum(weights.values()), 1)
     entries.sort(key=lambda e: -(e["score"] if e["score"] is not None else -1))
-    return {"gates":gates.model_dump(), "weights":weights, "entries":entries, "version":"matched-v1"}
+    return {"gates": gates.model_dump(), "weights": weights, "entries": entries, "version": "matched-v1"}

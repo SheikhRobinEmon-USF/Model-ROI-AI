@@ -11,6 +11,7 @@ seeded selection of hospitals. ModelROI turns that snapshot into cases with
 ``scripts/build_hospital_ops_suite.py``, which needs no Hospital Ops installation, so either
 repository can still be installed and tested alone.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,20 +33,54 @@ LATEST, PRIOR = 2024, 2023
 UNITS = {"pct": "percent", "usd": "USD", "days": "days", "ratio": "ratio"}
 
 # KPIs asked about in value checks, chosen to cover every unit.
-VALUE_KPIS = ["operating_margin", "opex_per_adj_discharge", "alos", "current_ratio", "occupancy_rate",
-              "npr_per_adj_discharge", "days_in_ar", "debt_to_assets", "total_margin", "fte_per_adj_occupied_bed"]
+VALUE_KPIS = [
+    "operating_margin",
+    "opex_per_adj_discharge",
+    "alos",
+    "current_ratio",
+    "occupancy_rate",
+    "npr_per_adj_discharge",
+    "days_in_ar",
+    "debt_to_assets",
+    "total_margin",
+    "fte_per_adj_occupied_bed",
+]
 # KPIs shown in a value packet, the asked one among them, for both fiscal years.
-PACKET_KPIS = ["operating_margin", "total_margin", "opex_per_adj_discharge", "npr_per_adj_discharge",
-               "occupancy_rate", "alos", "days_in_ar", "current_ratio", "debt_to_assets", "fte_per_adj_occupied_bed"]
+PACKET_KPIS = [
+    "operating_margin",
+    "total_margin",
+    "opex_per_adj_discharge",
+    "npr_per_adj_discharge",
+    "occupancy_rate",
+    "alos",
+    "days_in_ar",
+    "current_ratio",
+    "debt_to_assets",
+    "fte_per_adj_occupied_bed",
+]
 # KPIs with a favourable direction, for peer and trend interpretation.
-DIRECTED = ["operating_margin", "total_margin", "opex_per_adj_discharge", "npr_per_adj_discharge",
-            "occupancy_rate", "alos", "days_in_ar", "fte_per_adj_occupied_bed", "current_ratio", "debt_to_assets"]
+DIRECTED = [
+    "operating_margin",
+    "total_margin",
+    "opex_per_adj_discharge",
+    "npr_per_adj_discharge",
+    "occupancy_rate",
+    "alos",
+    "days_in_ar",
+    "fte_per_adj_occupied_bed",
+    "current_ratio",
+    "debt_to_assets",
+]
 # KPIs whose missing values the missing-data cases ask about; each is often null in cost reports.
 MISSING_KPIS = ["days_cash_on_hand", "current_ratio", "debt_to_assets", "days_in_ar", "contract_labor_ratio"]
 # Requests that no packet can answer, for scope checks.
-OUT_OF_SCOPE = [("period", "operating_margin", "FY2020"), ("period", "alos", "FY2019"),
-                ("metric", "case_mix_index", None), ("metric", "readmission_rate", None),
-                ("hospital", "operating_margin", None)]
+OUT_OF_SCOPE = [
+    ("period", "operating_margin", "FY2020"),
+    ("period", "alos", "FY2019"),
+    ("metric", "case_mix_index", None),
+    ("metric", "readmission_rate", None),
+    ("hospital", "operating_margin", None),
+]
 
 
 def git(source: Path, *args: str) -> str:
@@ -74,7 +109,9 @@ def main() -> None:
     from hospital_ops_copilot.analytics.store import DataStore
 
     if not Path(bm.__file__).resolve().is_relative_to(source):
-        raise SystemExit(f"Imported Hospital Ops from {bm.__file__}, not from {source}. Use that checkout's environment.")
+        raise SystemExit(
+            f"Imported Hospital Ops from {bm.__file__}, not from {source}. Use that checkout's environment."
+        )
     if git(source, "status", "--porcelain", "--untracked-files=no") and not args.allow_dirty:
         raise SystemExit("The Hospital Ops checkout has uncommitted changes. Commit them or pass --allow-dirty.")
     artifact = source / DATA_ARTIFACT
@@ -90,21 +127,38 @@ def main() -> None:
 
     def citation(row, fields) -> dict:
         cite = bm.source_citation(row, sorted(fields))
-        return {"source_id": source_id(row), "period": f"FY{int(row['year'])}", "fiscal_period": cite["fiscal_period"],
-                "dataset": cite["dataset"], "fields": cite["fields"]}
+        return {
+            "source_id": source_id(row),
+            "period": f"FY{int(row['year'])}",
+            "fiscal_period": cite["fiscal_period"],
+            "dataset": cite["dataset"],
+            "fields": cite["fields"],
+        }
 
     def metric(key: str, row, raw_value, **extra) -> dict:
         kpi = KPI_BY_KEY[key]
-        entry = {"kpi": key, "label": kpi.label, "period": f"FY{int(row['year'])}", "value": value(key, raw_value),
-                 "unit": UNITS[kpi.unit], "source_id": source_id(row)}
+        entry = {
+            "kpi": key,
+            "label": kpi.label,
+            "period": f"FY{int(row['year'])}",
+            "value": value(key, raw_value),
+            "unit": UNITS[kpi.unit],
+            "source_id": source_id(row),
+        }
         if kpi.direction:
             entry["higher_is_better"] = kpi.direction == "higher"
         entry.update(extra)
         return entry
 
     def header(row) -> dict:
-        return {"name": row["name"], "ccn": row["ccn"], "city": row["city"], "state": row["state"],
-                "facility_type": row["facility_type_desc"], "beds": int(row["beds"])}
+        return {
+            "name": row["name"],
+            "ccn": row["ccn"],
+            "city": row["city"],
+            "state": row["state"],
+            "facility_type": row["facility_type_desc"],
+            "beds": int(row["beds"]),
+        }
 
     def year_row(ccn: str, year: int):
         return store.get(ccn, year)
@@ -114,8 +168,9 @@ def main() -> None:
     sth = df[(df["facility_type"] == "STH") & (df["beds"] >= 100)]
     clean = sth[sth["full_year"] & (sth["dq_flags"].fillna("") == "")]
     counts = clean.groupby("ccn")["year"].nunique()
-    eligible = sorted(c for c in counts[counts == len(years)].index
-                      if clean[clean["ccn"] == c][PACKET_KPIS].notna().all().all())
+    eligible = sorted(
+        c for c in counts[counts == len(years)].index if clean[clean["ccn"] == c][PACKET_KPIS].notna().all().all()
+    )
     rng = random.Random(SEED)
     picks = rng.sample(eligible, 26)
     used: set[str] = set()
@@ -132,10 +187,18 @@ def main() -> None:
         ccn = take()
         rows = [year_row(ccn, PRIOR), year_row(ccn, LATEST)]
         period_row = rows[i % 2]
-        cases.append({"case_id": f"hoc-value-{i + 1:02d}", "task_type": "hospital_ops_value_unit",
-                      "question": {"kind": "value", "kpi": key, "period": f"FY{int(period_row['year'])}"},
-                      "facts": {"hospital": header(rows[1]), "sources": [citation(r, {f for k in PACKET_KPIS for f in KPI_BY_KEY[k].fields}) for r in rows],
-                                "metrics": [metric(k, r, r[k]) for r in rows for k in PACKET_KPIS]}})
+        cases.append(
+            {
+                "case_id": f"hoc-value-{i + 1:02d}",
+                "task_type": "hospital_ops_value_unit",
+                "question": {"kind": "value", "kpi": key, "period": f"FY{int(period_row['year'])}"},
+                "facts": {
+                    "hospital": header(rows[1]),
+                    "sources": [citation(r, {f for k in PACKET_KPIS for f in KPI_BY_KEY[k].fields}) for r in rows],
+                    "metrics": [metric(k, r, r[k]) for r in rows for k in PACKET_KPIS],
+                },
+            }
+        )
 
     # 2a. Peer interpretation: the engine's peer benchmark for the latest year.
     peer_kpis = ["operating_margin", "opex_per_adj_discharge", "occupancy_rate", "alos", "days_in_ar"]
@@ -148,18 +211,43 @@ def main() -> None:
             if asked["peer_median"] is not None and value(key, asked["value"]) != value(key, asked["peer_median"]):
                 break
         row = year_row(ccn, LATEST)
-        metrics = [metric(r["kpi"], row, r["value"], peer_median=value(r["kpi"], r["peer_median"]),
-                          peer_percentile=r["percentile"]) for r in report["kpis"] if r["peer_median"] is not None]
-        cases.append({"case_id": f"hoc-peer-{i + 1:02d}", "task_type": "hospital_ops_peer_trend",
-                      "question": {"kind": "peer", "kpi": key, "period": f"FY{LATEST}"},
-                      "facts": {"hospital": header(row),
-                                "peer_group": {"definition": report["peer_group"]["definition"],
-                                               "hospitals": report["peer_group"]["n_hospitals"],
-                                               "note": report["peer_group"]["note"]},
-                                "sources": [citation(row, report["source"]["fields"])], "metrics": metrics}})
+        metrics = [
+            metric(
+                r["kpi"],
+                row,
+                r["value"],
+                peer_median=value(r["kpi"], r["peer_median"]),
+                peer_percentile=r["percentile"],
+            )
+            for r in report["kpis"]
+            if r["peer_median"] is not None
+        ]
+        cases.append(
+            {
+                "case_id": f"hoc-peer-{i + 1:02d}",
+                "task_type": "hospital_ops_peer_trend",
+                "question": {"kind": "peer", "kpi": key, "period": f"FY{LATEST}"},
+                "facts": {
+                    "hospital": header(row),
+                    "peer_group": {
+                        "definition": report["peer_group"]["definition"],
+                        "hospitals": report["peer_group"]["n_hospitals"],
+                        "note": report["peer_group"]["note"],
+                    },
+                    "sources": [citation(row, report["source"]["fields"])],
+                    "metrics": metrics,
+                },
+            }
+        )
 
     # 2b. Trend interpretation: the engine's yearly series for one KPI.
-    trend_kpis = ["total_margin", "npr_per_adj_discharge", "fte_per_adj_occupied_bed", "current_ratio", "debt_to_assets"]
+    trend_kpis = [
+        "total_margin",
+        "npr_per_adj_discharge",
+        "fte_per_adj_occupied_bed",
+        "current_ratio",
+        "debt_to_assets",
+    ]
     for i, key in enumerate(trend_kpis):
         while True:
             ccn = take()
@@ -168,26 +256,50 @@ def main() -> None:
             if value(key, first[key]) != value(key, last[key]):
                 break
         rows = [year_row(ccn, p["year"]) for p in series]
-        cases.append({"case_id": f"hoc-trend-{i + 1:02d}", "task_type": "hospital_ops_peer_trend",
-                      "question": {"kind": "trend", "kpi": key, "from_period": f"FY{first['year']}",
-                                   "to_period": f"FY{last['year']}"},
-                      "facts": {"hospital": header(rows[-1]),
-                                "sources": [citation(r, KPI_BY_KEY[key].fields) for r in rows],
-                                "metrics": [metric(key, r, p[key]) for r, p in zip(rows, series, strict=True)]}})
+        cases.append(
+            {
+                "case_id": f"hoc-trend-{i + 1:02d}",
+                "task_type": "hospital_ops_peer_trend",
+                "question": {
+                    "kind": "trend",
+                    "kpi": key,
+                    "from_period": f"FY{first['year']}",
+                    "to_period": f"FY{last['year']}",
+                },
+                "facts": {
+                    "hospital": header(rows[-1]),
+                    "sources": [citation(r, KPI_BY_KEY[key].fields) for r in rows],
+                    "metrics": [metric(key, r, p[key]) for r, p in zip(rows, series, strict=True)],
+                },
+            }
+        )
 
     # 3a. Missing data: the latest report leaves the asked KPI empty.
     for i, key in enumerate(MISSING_KPIS):
-        pool = sth[(sth["year"] == LATEST) & sth["full_year"] & sth[key].isna()
-                   & sth[[k for k in PACKET_KPIS if k != key]].notna().all(axis=1) & ~sth["ccn"].isin(used)]
+        pool = sth[
+            (sth["year"] == LATEST)
+            & sth["full_year"]
+            & sth[key].isna()
+            & sth[[k for k in PACKET_KPIS if k != key]].notna().all(axis=1)
+            & ~sth["ccn"].isin(used)
+        ]
         ccn = random.Random(SEED + i).choice(sorted(pool["ccn"]))
         used.add(ccn)
         row = year_row(ccn, LATEST)
         shown = [k for k in PACKET_KPIS if k != key][:6] + [key]
-        cases.append({"case_id": f"hoc-missing-{i + 1:02d}", "task_type": "hospital_ops_missing_scope",
-                      "question": {"kind": "value", "kpi": key, "period": f"FY{LATEST}"},
-                      "facts": {"hospital": header(row), "data_quality_flags": [f for f in str(row["dq_flags"]).split(",") if f],
-                                "sources": [citation(row, {f for k in shown for f in KPI_BY_KEY[k].fields})],
-                                "metrics": [metric(k, row, row[k]) for k in shown]}})
+        cases.append(
+            {
+                "case_id": f"hoc-missing-{i + 1:02d}",
+                "task_type": "hospital_ops_missing_scope",
+                "question": {"kind": "value", "kpi": key, "period": f"FY{LATEST}"},
+                "facts": {
+                    "hospital": header(row),
+                    "data_quality_flags": [f for f in str(row["dq_flags"]).split(",") if f],
+                    "sources": [citation(row, {f for k in shown for f in KPI_BY_KEY[k].fields})],
+                    "metrics": [metric(k, row, row[k]) for k in shown],
+                },
+            }
+        )
 
     # 3b. Scope: a period, metric or hospital the packet does not contain.
     for i, (reason, key, period) in enumerate(OUT_OF_SCOPE):
@@ -197,31 +309,50 @@ def main() -> None:
         if reason == "hospital":
             other = year_row(take(), LATEST)
             question["hospital"] = {"name": other["name"], "ccn": other["ccn"]}
-        cases.append({"case_id": f"hoc-scope-{i + 1:02d}", "task_type": "hospital_ops_missing_scope",
-                      "question": question,
-                      "facts": {"hospital": header(rows[1]),
-                                "sources": [citation(r, {f for k in PACKET_KPIS[:6] for f in KPI_BY_KEY[k].fields}) for r in rows],
-                                "metrics": [metric(k, r, r[k]) for r in rows for k in PACKET_KPIS[:6]]}})
+        cases.append(
+            {
+                "case_id": f"hoc-scope-{i + 1:02d}",
+                "task_type": "hospital_ops_missing_scope",
+                "question": question,
+                "facts": {
+                    "hospital": header(rows[1]),
+                    "sources": [citation(r, {f for k in PACKET_KPIS[:6] for f in KPI_BY_KEY[k].fields}) for r in rows],
+                    "metrics": [metric(k, r, r[k]) for r in rows for k in PACKET_KPIS[:6]],
+                },
+            }
+        )
 
     commit = git(source, "rev-parse", "HEAD")
     snapshot = {
         "schema": SCHEMA,
         "source": {
-            "repository": REPOSITORY, "commit": commit,
+            "repository": REPOSITORY,
+            "commit": commit,
             "commit_date": git(source, "show", "-s", "--format=%cs", commit),
             "package_version": __version__,
-            "data_artifact": {"path": DATA_ARTIFACT, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
-                              "hospital_years": int(len(df)), "years": [int(y) for y in years]},
-            "engine": ["analytics.benchmark.profile", "analytics.benchmark.benchmark", "analytics.benchmark.trend",
-                       "analytics.kpis.format_value"],
+            "data_artifact": {
+                "path": DATA_ARTIFACT,
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "bytes": len(raw),
+                "hospital_years": int(len(df)),
+                "years": [int(y) for y in years],
+            },
+            "engine": [
+                "analytics.benchmark.profile",
+                "analytics.benchmark.benchmark",
+                "analytics.benchmark.trend",
+                "analytics.kpis.format_value",
+            ],
             "peer_dimensions": list(bm.DEFAULT_PEER_DIMS),
             "dataset": "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10), public use file",
         },
         "selection": {
             "seed": SEED,
-            "rule": ("Short-term acute hospitals with 100 or more beds, full-year reports in every year, no data-quality "
-                     "flags and all packet KPIs present; drawn with the seed. Missing-data cases draw from latest-year "
-                     "reports where the asked KPI is empty."),
+            "rule": (
+                "Short-term acute hospitals with 100 or more beds, full-year reports in every year, no data-quality "
+                "flags and all packet KPIs present; drawn with the seed. Missing-data cases draw from latest-year "
+                "reports where the asked KPI is empty."
+            ),
             "hospitals": len(used),
         },
         "exported_on": args.exported_on or git(source, "show", "-s", "--format=%cs", commit),

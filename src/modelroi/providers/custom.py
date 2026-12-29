@@ -1,4 +1,5 @@
 """User-added Ollama responders exposed to the studio."""
+
 import re
 
 PREFIX = "ollama/"
@@ -24,9 +25,18 @@ def inventory(tags, builtins):
         if not name or name in builtins or name == JUDGE or item.get("remote_model") or is_cloud(name):
             continue
         details = item.get("details") or {}
-        models.append({"id": PREFIX + name, "name": name, "custom": True, "installed": True,
-                       "label": name.removeprefix(NAMESPACE).removesuffix(":latest"),
-                       "size": item.get("size"), "family": details.get("family"),
-                       "parameters": details.get("parameter_size"), "quantization": details.get("quantization_level"),
-                       "created_here": name.startswith(NAMESPACE)})
+        models.append(
+            {
+                "id": PREFIX + name,
+                "name": name,
+                "custom": True,
+                "installed": True,
+                "label": name.removeprefix(NAMESPACE).removesuffix(":latest"),
+                "size": item.get("size"),
+                "family": details.get("family"),
+                "parameters": details.get("parameter_size"),
+                "quantization": details.get("quantization_level"),
+                "created_here": name.startswith(NAMESPACE),
+            }
+        )
     return models

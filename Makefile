@@ -1,4 +1,4 @@
-.PHONY: install test studio api api-local demo web check-web screenshots suite-check suite-export suite-build
+.PHONY: install test lint studio api-local web check-web screenshots suite-check suite-export suite-build
 
 # Path to a Hospital Ops Copilot checkout and its Python, used only to export a new snapshot.
 HOC ?= ../Hospital-Ops-Copilot
@@ -10,17 +10,14 @@ install:         ## install the package with development tools
 test:            ## offline tests: no network, no models
 	python -m pytest -q
 
+lint:            ## ruff lint and format check
+	ruff check src tests scripts web/*.py && ruff format --check src tests scripts web/*.py
+
 studio:          ## check Ollama, set up a virtual environment and open the studio
 	python scripts/start_local.py
 
-api:             ## offline mock API
-	python -m uvicorn modelroi.api.main:app
-
 api-local:       ## studio API with local inference on port 8598 (for check-web and screenshots)
 	MODELROI_ENABLE_LOCAL=true python -m uvicorn modelroi.api.main:app --port 8598
-
-demo:            ## Streamlit preview
-	python -m streamlit run src/modelroi/ui/Home.py
 
 web:             ## rebuild the studio bundle in web/dist
 	cd web && npm ci && npm run build

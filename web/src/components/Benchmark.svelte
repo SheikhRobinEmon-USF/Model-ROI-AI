@@ -82,11 +82,11 @@
             <p class="mt-2 text-xs text-faint">{studio.workflowCatalogue.evidence_label} · set {studio.workflowCatalogue.set_version} · SHA-256 <span class="num">{studio.workflowCatalogue.set_sha256.slice(0, 12)}…</span></p>
           {/if}
         </div>
-        <p class="mt-4 flex gap-2 text-[13px] text-muted"><Repeat size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Every model receives the same user turns in the same order and keeps only its own earlier answers, within the studio's usual memory budget.</p>
+        <p class="mt-4 flex gap-2 text-[13px] text-muted"><Repeat size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Each model gets the same user turns in order and sees only its own earlier answers.</p>
       {:else if studio.frozen}
-        <p id="locked-note" class="mt-4 flex gap-2 text-[13px] text-muted"><Lock size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />This suite is frozen: every run uses the same 30 cases in the same order, so results stay comparable. Category and count cannot change it.</p>
+        <p id="locked-note" class="mt-4 flex gap-2 text-[13px] text-muted"><Lock size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Every run uses the same 30 cases in the same order. Category and case count are fixed.</p>
       {:else}
-        <p class="mt-4 flex gap-2 text-[13px] text-muted"><Gauge size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Each model receives identical cases. Outputs are checked against the same expected answers.</p>
+        <p class="mt-4 flex gap-2 text-[13px] text-muted"><Gauge size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Every model gets the same cases and expected answers.</p>
       {/if}
     </section>
 
@@ -94,10 +94,10 @@
       <section class="card p-5 sm:p-6" aria-label="How replay is scored" in:fly={rise(60)}>
         <h2 class="flex items-center gap-2 text-lg font-semibold"><ListChecks size={17} class="text-accent-text" aria-hidden="true" />How replay is scored</h2>
         <ul class="mt-3 grid gap-2 text-[13.5px] text-muted">
-          <li>Each turn passes only when the answer is one JSON object and every required check passes. No judge model is used.</li>
-          <li>A workflow passes only when every turn passes, so a correct final answer cannot hide an earlier mistake.</li>
-          <li>Results show the first failed turn of each workflow; open any failed turn to see the exact answer and the rule it broke.</li>
-          <li>Only the visible answer is stored. Hidden reasoning is never requested or kept.</li>
+          <li>A turn passes when the answer is one JSON object and every check passes. No judge model is used.</li>
+          <li>A workflow passes only if every turn passes.</li>
+          <li>Open a failed turn to see the answer and the check it failed.</li>
+          <li>Reasoning output is not requested or stored.</li>
         </ul>
       </section>
     {:else if studio.frozen}

@@ -5,7 +5,7 @@ serve a category only if its measured results on that category's cases meet the 
 is considered only among models that already qualify. When no model qualifies, the category is left
 unrouted and the reason is stated. A cheaper model is never chosen because it is cheaper.
 
-This follows the recommendation policy in docs/implementation_contract.md (section 6.4):
+Rules:
 
 - ``certified`` tiers require the Wilson 95% lower bound to reach the required success rate.
 - ``exploratory`` tiers accept the observed rate, and label such routes provisional.
@@ -18,6 +18,7 @@ Costs are the prices the user enters, per request: hypothetical unless they come
 list. Expected successes apply each category's observed success rate to its volume, an estimate that
 assumes the tested cases represent production traffic.
 """
+
 from __future__ import annotations
 
 from typing import Literal
@@ -61,8 +62,10 @@ class Policy(BaseModel):
         return self
 
 
-DEFAULT_TIERS = {"high": Tier(min_success=0.95, basis="certified", min_cases=5),
-                 "standard": Tier(min_success=0.80, basis="exploratory", min_cases=5)}
+DEFAULT_TIERS = {
+    "high": Tier(min_success=0.95, basis="certified", min_cases=5),
+    "standard": Tier(min_success=0.80, basis="exploratory", min_cases=5),
+}
 
 
 def evidence_from_report(report: dict) -> dict:
@@ -74,30 +77,61 @@ def evidence_from_report(report: dict) -> dict:
     for run in runs:
         for row in run["results"]:
             item = evidence.setdefault(row["task_type"], {}).setdefault(
-                run["model_id"], {"passed": 0, "attempted": 0, "latencies": []})
+                run["model_id"], {"passed": 0, "attempted": 0, "latencies": []}
+            )
             item["attempted"] += 1
             item["passed"] += bool(row.get("passed"))
             if row.get("status") == "completed" and row.get("latency_ms") is not None:
                 item["latencies"].append(row["latency_ms"])
-    return {category: {model: {"passed": v["passed"], "attempted": v["attempted"],
-                               "p50_ms": percentile(v["latencies"], .5), "p95_ms": percentile(v["latencies"], .95),
-                               "latency_n": len(v["latencies"])} for model, v in models.items()}
-            for category, models in evidence.items()}
+    return {
+        category: {
+            model: {
+                "passed": v["passed"],
+                "attempted": v["attempted"],
+                "p50_ms": percentile(v["latencies"], 0.5),
+                "p95_ms": percentile(v["latencies"], 0.95),
+                "latency_n": len(v["latencies"]),
+            }
+            for model, v in models.items()
+        }
+        for category, models in evidence.items()
+    }
 
 
 def assess(model: str, item: dict | None, tier: Tier, price: float | None) -> dict:
     """One model's standing for one category, with every reason it cannot serve it."""
-    row = {"model": model, "price_per_request": price, "passed": None, "attempted": 0, "success_rate": None,
-           "wilson_95": None, "p50_ms": None, "p95_ms": None, "latency_n": 0, "cost_per_success": None,
-           "status": "eligible", "eligible": False, "provisional": False, "reasons": [], "notes": []}
+    row = {
+        "model": model,
+        "price_per_request": price,
+        "passed": None,
+        "attempted": 0,
+        "success_rate": None,
+        "wilson_95": None,
+        "p50_ms": None,
+        "p95_ms": None,
+        "latency_n": 0,
+        "cost_per_success": None,
+        "status": "eligible",
+        "eligible": False,
+        "provisional": False,
+        "reasons": [],
+        "notes": [],
+    }
     if not item or not item.get("attempted"):
         row.update(status="no_evidence", reasons=["No measured results for this category."])
         return row
     n, passed = item["attempted"], item["passed"]
     rate = passed / n
     low, high = wilson(passed, n)
-    row.update(passed=passed, attempted=n, success_rate=rate, wilson_95=[low, high], p50_ms=item.get("p50_ms"),
-               p95_ms=item.get("p95_ms"), latency_n=item.get("latency_n", 0))
+    row.update(
+        passed=passed,
+        attempted=n,
+        success_rate=rate,
+        wilson_95=[low, high],
+        p50_ms=item.get("p50_ms"),
+        p95_ms=item.get("p95_ms"),
+        latency_n=item.get("latency_n", 0),
+    )
     need = tier.min_success
     reasons = []
     if n < tier.min_cases:
@@ -112,27 +146,47 @@ def assess(model: str, item: dict | None, tier: Tier, price: float | None) -> di
         if row["p95_ms"] is None:
             reasons.append("No completed attempts to measure latency against the limit.")
         elif row["p95_ms"] > tier.max_p95_ms:
-            reasons.append(f"p95 latency {row['p95_ms'] / 1000:.2f} s is above the {tier.max_p95_ms / 1000:.2f} s limit.")
+            reasons.append(
+                f"p95 latency {row['p95_ms'] / 1000:.2f} s is above the {tier.max_p95_ms / 1000:.2f} s limit."
+            )
         elif row["latency_n"] < LATENCY_SLA_SAMPLES:
-            row["notes"].append(f"Latency is provisional: {row['latency_n']} observations, fewer than {LATENCY_SLA_SAMPLES}.")
+            row["notes"].append(
+                f"Latency is provisional: {row['latency_n']} observations, fewer than {LATENCY_SLA_SAMPLES}."
+            )
     if reasons:
-        status = ("insufficient_cases" if n < tier.min_cases else "below_requirement" if rate < need
-                  else "insufficient_evidence" if low < need and tier.basis == "certified"
-                  else "cost_unknown" if price is None else "latency_above_limit")
+        status = (
+            "insufficient_cases"
+            if n < tier.min_cases
+            else "below_requirement"
+            if rate < need
+            else "insufficient_evidence"
+            if low < need and tier.basis == "certified"
+            else "cost_unknown"
+            if price is None
+            else "latency_above_limit"
+        )
         row.update(status=status, reasons=reasons)
         return row
     provisional = low < need
     if provisional:
         row["notes"].append(f"Provisional: the Wilson lower bound {low:.1%} is below {need:.0%} (exploratory tier).")
-    row.update(eligible=True, provisional=provisional, status="provisional" if provisional else "qualified",
-               cost_per_success=(price / rate) if rate else None)
+    row.update(
+        eligible=True,
+        provisional=provisional,
+        status="provisional" if provisional else "qualified",
+        cost_per_success=(price / rate) if rate else None,
+    )
     return row
 
 
 def rank_key(row: dict):
     cost = row["cost_per_success"]
-    return (float("inf") if cost is None else cost, -row["success_rate"], row["p50_ms"] if row["p50_ms"] is not None else float("inf"),
-            row["model"])
+    return (
+        float("inf") if cost is None else cost,
+        -row["success_rate"],
+        row["p50_ms"] if row["p50_ms"] is not None else float("inf"),
+        row["model"],
+    )
 
 
 def simulate(evidence: dict, models: list[str], policy: Policy) -> dict:
@@ -144,16 +198,21 @@ def simulate(evidence: dict, models: list[str], policy: Policy) -> dict:
         eligible = sorted((c for c in candidates if c["eligible"]), key=rank_key)
         route = eligible[0] if eligible else None
         requests = category.monthly_requests
-        categories.append({
-            "category": name, "tier": category.tier, "monthly_requests": requests,
-            "requirement": tier.model_dump(), "candidates": candidates,
-            "route": route["model"] if route else None,
-            "route_status": ("provisional" if route["provisional"] else "qualified") if route else "none",
-            "reason": None if route else NO_ROUTE,
-            "expected_successes": requests * route["success_rate"] if route else 0.0,
-            "monthly_cost": requests * route["price_per_request"] if route else 0.0,
-            "p50_ms": route["p50_ms"] if route else None,
-        })
+        categories.append(
+            {
+                "category": name,
+                "tier": category.tier,
+                "monthly_requests": requests,
+                "requirement": tier.model_dump(),
+                "candidates": candidates,
+                "route": route["model"] if route else None,
+                "route_status": ("provisional" if route["provisional"] else "qualified") if route else "none",
+                "reason": None if route else NO_ROUTE,
+                "expected_successes": requests * route["success_rate"] if route else 0.0,
+                "monthly_cost": requests * route["price_per_request"] if route else 0.0,
+                "p50_ms": route["p50_ms"] if route else None,
+            }
+        )
     routing = totals(categories)
 
     single = []
@@ -164,32 +223,71 @@ def simulate(evidence: dict, models: list[str], policy: Policy) -> dict:
             single.append({"model": model, "qualifies_all": False, "failing_categories": failing})
             continue
         busy = [(c["monthly_requests"], row["p50_ms"]) for c, row in rows if c["monthly_requests"]]
-        weighted_p50 = (sum(n * p for n, p in busy) / sum(n for n, _ in busy)
-                        if busy and all(p is not None for _, p in busy) else None)
-        served = [{"tier": c["tier"], "monthly_requests": c["monthly_requests"], "route": model,
-                   "expected_successes": c["monthly_requests"] * (row["success_rate"] or 0),
-                   "monthly_cost": c["monthly_requests"] * row["price_per_request"],
-                   "route_status": "provisional" if row["provisional"] else "qualified"} for c, row in rows]
-        single.append({"model": model, "qualifies_all": True, "failing_categories": [], "weighted_p50_ms": weighted_p50,
-                       **totals(served)})
+        weighted_p50 = (
+            sum(n * p for n, p in busy) / sum(n for n, _ in busy)
+            if busy and all(p is not None for _, p in busy)
+            else None
+        )
+        served = [
+            {
+                "tier": c["tier"],
+                "monthly_requests": c["monthly_requests"],
+                "route": model,
+                "expected_successes": c["monthly_requests"] * (row["success_rate"] or 0),
+                "monthly_cost": c["monthly_requests"] * row["price_per_request"],
+                "route_status": "provisional" if row["provisional"] else "qualified",
+            }
+            for c, row in rows
+        ]
+        single.append(
+            {
+                "model": model,
+                "qualifies_all": True,
+                "failing_categories": [],
+                "weighted_p50_ms": weighted_p50,
+                **totals(served),
+            }
+        )
     qualifying = [s for s in single if s["qualifies_all"]]
     # Same tie-breaks as a single category: cost per success, success, then median latency, then model ID.
-    best = min(qualifying, key=lambda s: (s["cost_per_successful_task"] if s["cost_per_successful_task"] is not None
-                                          else float("inf"), -s["expected_successes"],
-                                          s["weighted_p50_ms"] if s["weighted_p50_ms"] is not None else float("inf"),
-                                          s["model"])) if qualifying else None
+    best = (
+        min(
+            qualifying,
+            key=lambda s: (
+                s["cost_per_successful_task"] if s["cost_per_successful_task"] is not None else float("inf"),
+                -s["expected_successes"],
+                s["weighted_p50_ms"] if s["weighted_p50_ms"] is not None else float("inf"),
+                s["model"],
+            ),
+        )
+        if qualifying
+        else None
+    )
     return {
-        "categories": categories, "routing": routing,
-        "single_model": {"model": best["model"] if best else None, "options": single,
-                         "reason": None if best else "No single model meets the requirement in every category."},
-        "comparison": ({"monthly_cost_difference": best["monthly_cost"] - routing["monthly_cost"],
-                        "cost_per_success_difference": (None if best["cost_per_successful_task"] is None
-                                                        or routing["cost_per_successful_task"] is None else
-                                                        best["cost_per_successful_task"] - routing["cost_per_successful_task"])}
-                       if best and not routing["unrouted_requests"] else None),
+        "categories": categories,
+        "routing": routing,
+        "single_model": {
+            "model": best["model"] if best else None,
+            "options": single,
+            "reason": None if best else "No single model meets the requirement in every category.",
+        },
+        "comparison": (
+            {
+                "monthly_cost_difference": best["monthly_cost"] - routing["monthly_cost"],
+                "cost_per_success_difference": (
+                    None
+                    if best["cost_per_successful_task"] is None or routing["cost_per_successful_task"] is None
+                    else best["cost_per_successful_task"] - routing["cost_per_successful_task"]
+                ),
+            }
+            if best and not routing["unrouted_requests"]
+            else None
+        ),
         "policy": policy.model_dump(),
-        "statement": ("Lowest observed cost among qualifying models on this workload, using the prices entered. "
-                      "Not a claim that one model is better overall, and not realized production savings."),
+        "statement": (
+            "Lowest observed cost among qualifying models on this workload, using the prices entered. "
+            "Not a claim that one model is better overall, and not realized production savings."
+        ),
     }
 
 
@@ -201,10 +299,16 @@ def totals(categories: list[dict]) -> dict:
     high = [c for c in categories if c["tier"] == "high"]
     high_requests = sum(c["monthly_requests"] for c in high)
     high_successes = sum(c["expected_successes"] for c in high)
-    return {"monthly_requests": requests, "routed_requests": routed, "unrouted_requests": requests - routed,
-            "monthly_cost": cost, "expected_successes": successes,
-            "cost_per_successful_task": cost / successes if successes else None,
-            "high_risk_requests": high_requests, "high_risk_expected_successes": high_successes,
-            # Unrouted high-risk requests count as not completed by a model.
-            "high_risk_success_rate": high_successes / high_requests if high_requests else None,
-            "provisional_categories": sum(c["route_status"] == "provisional" for c in categories)}
+    return {
+        "monthly_requests": requests,
+        "routed_requests": routed,
+        "unrouted_requests": requests - routed,
+        "monthly_cost": cost,
+        "expected_successes": successes,
+        "cost_per_successful_task": cost / successes if successes else None,
+        "high_risk_requests": high_requests,
+        "high_risk_expected_successes": high_successes,
+        # Unrouted high-risk requests count as not completed by a model.
+        "high_risk_success_rate": high_successes / high_requests if high_requests else None,
+        "provisional_categories": sum(c["route_status"] == "provisional" for c in categories),
+    }
