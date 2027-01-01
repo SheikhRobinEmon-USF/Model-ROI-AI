@@ -22,6 +22,8 @@ from starlette.concurrency import run_in_threadpool
 from modelroi.chat_context import chat_budget
 from modelroi.comparison import MODELS, compare, mix_workloads
 from modelroi.datasets import hospital_ops
+from modelroi.datasets.agent_recovery import catalogue as agent_catalogue
+from modelroi.datasets.agent_recovery import load_fixtures
 from modelroi.datasets.analytical import analytical_cases
 from modelroi.datasets.attachments import extract
 from modelroi.datasets.validate import validate_jsonl
@@ -29,6 +31,8 @@ from modelroi.datasets.workflows import catalogue, load_workflows
 from modelroi.datasets.workflows import select as select_workflows
 from modelroi.evaluation import paired_exact
 from modelroi.evaluation_policy import Gates, rank_runs
+from modelroi.execution.agent_recovery import recover
+from modelroi.execution.agent_recovery import summary_text as recovery_summary
 from modelroi.execution.environment import machine, ollama_version
 from modelroi.execution.local_run import run
 from modelroi.execution.performance import current, emit, rate_once, run_scope
@@ -39,7 +43,9 @@ from modelroi.prompt_compare import evaluate, grade_remaining
 from modelroi.providers import custom, hosted
 from modelroi.providers.local import delete, generate, installed_match, ollama_error, push_blob, request, stream
 from modelroi.routing import DEFAULT_TIERS, Policy, evidence_from_report, simulate
+from modelroi.storage.checkpoints import CheckpointStore
 from modelroi.storage.history import (
+    agent_analytics,
     benchmark_analytics,
     delete_chat,
     directory,
@@ -765,6 +771,67 @@ def historical_workflows():
     return workflow_analytics()
 
 
+@router.get("/agent-recovery")
+def agent_recovery_catalogue():
+    fixtures, digest = load_fixtures()
+    return agent_catalogue(fixtures, digest)
+
+
+@router.post("/agent-recovery")
+def agent_recovery_run(body: Settings):
+    """Resume every interrupted-task fixture for each selected local model, one model at a time, with no judge."""
+    with exclusive():
+        if body.hosted_judge or any(m in hosted.ROUTES for m in body.models):
+            raise HTTPException(
+                422, "Agent recovery runs on local models only. Hosted responders and hosted grading are not allowed."
+            )
+        fixtures, digest = load_fixtures()
+        models = installed_models(body.models)
+        emit(
+            "status",
+            phase="prepare",
+            message=f"Resuming {len(fixtures.fixtures)} interrupted tasks for {len(models)} "
+            f"{'model' if len(models) == 1 else 'models'}, one model at a time",
+        )
+        environment = {"machine": machine(), "ollama_version": ollama_version()}
+        names = {m["id"]: display_name(m["id"]) for m in models}
+
+        def progress(model, done, total, fixture_id):
+            emit("status", phase="generate", message=f"{names[model]} · {fixture_id} · {done + 1} of {total} tasks")
+
+        store = CheckpointStore(directory() / "checkpoints.sqlite3")
+        result = recover(
+            fixtures.fixtures, body.models, fixtures.system, store, progress=progress, names=lambda m: names.get(m, m)
+        )
+        result["recovery"] = {
+            "set_id": fixtures.set_id,
+            "set_version": fixtures.set_version,
+            "set_sha256": digest,
+            "frozen_on": fixtures.frozen_on,
+            "evidence_label": fixtures.evidence_label,
+            "fixtures": [f.model_dump() for f in fixtures.fixtures],
+            "system_sha256": hashlib.sha256(fixtures.system.encode()).hexdigest(),
+            "checkpoints": "SQLite, written before each resumed session and read back to build its prompt",
+            "judge": None,
+            "reasoning_stored": False,
+        }
+        result["run_config"] = {"models": models, **environment}
+        result["costs"] = {"provider_fees_usd": 0, "total_compute_cost": "not measured"}
+        emit("status", phase="save", message="Saving every step to local history")
+        save(result)
+        return result
+
+
+@router.post("/live/agent-recovery")
+def live_agent_recovery(body: Settings):
+    return stream_run(agent_recovery_run, body)
+
+
+@router.get("/analytics/agent-recovery")
+def historical_agent_recovery():
+    return agent_analytics()
+
+
 FIELD_NAMES = {
     "min_success": "minimum success",
     "min_cases": "minimum cases",
@@ -908,6 +975,11 @@ def saved(run_id: UUID):
 def summarize(run_id: UUID):
     with exclusive():
         report = saved(run_id)
+        if "comparison_summary" not in report and report.get("evidence_type") == "agent_recovery":
+            report["comparison_summary"] = {
+                "model": "computed from the results (no judge model)",
+                "text": recovery_summary(report["runs"], display_name),
+            }
         if "comparison_summary" not in report and report.get("evidence_type") == "workflow_replay":
             report["comparison_summary"] = {
                 "model": "computed from the results (no judge model)",

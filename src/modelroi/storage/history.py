@@ -22,6 +22,8 @@ def _write(db, report):
         summary["suite"] = report["suite"].get("title")
     if report.get("evidence_type") == "workflow_replay":
         summary["suite"] = "Workflow replay"
+    if report.get("evidence_type") == "agent_recovery":
+        summary["suite"] = "Agent recovery"
     if report.get("evidence_type") == "custom_prompt":
         summary.update(
             title=" ".join(report["prompt"].split())[:75],
@@ -57,6 +59,27 @@ def _write(db, report):
                 for turn in workflow["turns"]
             ),
         )
+    db.execute("DELETE FROM agent_outcomes WHERE run_id=?", (run_id,))
+    if report.get("evidence_type") == "agent_recovery":
+        db.executemany(
+            "INSERT INTO agent_outcomes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                (
+                    run_id,
+                    run["model_id"],
+                    result["fixture_id"],
+                    result["version"],
+                    result["kind"],
+                    int(bool(result["passed"])),
+                    result["first_failure"],
+                    result["executions"],
+                    result["repeated_actions"],
+                    int(any(f["type"] == "false_completion" for f in result["failures"])),
+                )
+                for run in report["runs"]
+                for result in run["fixtures"]
+            ),
+        )
     for run in report.get("runs", [report]):
         rows = run.get("results", [])
         db.executemany(
@@ -86,6 +109,11 @@ def connection():
             "turn_id TEXT, turn_index INTEGER, passed INTEGER, failed_check TEXT, reason TEXT, response_sha256 TEXT, latency REAL)"
         )
         db.execute("CREATE INDEX IF NOT EXISTS turns_by_run ON workflow_turns(run_id)")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS agent_outcomes(run_id TEXT, model TEXT, fixture_id TEXT, fixture_version INTEGER, "
+            "kind TEXT, passed INTEGER, first_failure TEXT, executions INTEGER, repeated INTEGER, false_completion INTEGER)"
+        )
+        db.execute("CREATE INDEX IF NOT EXISTS outcomes_by_run ON agent_outcomes(run_id)")
         if db.execute("PRAGMA user_version").fetchone()[0] == 0:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("PRAGMA user_version").fetchone()[0] == 0:
@@ -204,6 +232,28 @@ def workflow_analytics():
                    (SELECT avg(t.passed) FROM turns t WHERE t.model = w.model) AS turn_pass_rate,
                    (SELECT median(t.latency) FROM turns t WHERE t.model = w.model) AS median_turn_ms
             FROM workflows w GROUP BY w.model ORDER BY w.model
+        """)
+        keys = [col[0] for col in result.description]
+        return [dict(zip(keys, row, strict=True)) for row in result.fetchall()]
+
+
+def agent_analytics():
+    """Pooled agent recovery outcomes per model: recovery, repeated actions and false completion claims."""
+    import duckdb
+
+    with connection() as db, duckdb.connect(config={"threads": 1, "memory_limit": "128MB"}) as analysis:
+        analysis.execute(
+            "CREATE TABLE outcomes(run_id VARCHAR, model VARCHAR, passed INTEGER, executions INTEGER, "
+            "repeated INTEGER, false_completion INTEGER)"
+        )
+        rows = db.execute("SELECT run_id, model, passed, executions, repeated, false_completion FROM agent_outcomes")
+        while batch := rows.fetchmany(1000):
+            analysis.executemany("INSERT INTO outcomes VALUES (?, ?, ?, ?, ?, ?)", batch)
+        result = analysis.execute("""
+            SELECT model, count(DISTINCT run_id) AS runs, count(*) AS fixtures, sum(passed) AS recovered,
+                   sum(repeated) AS repeated_actions, sum(executions) AS executions,
+                   sum(false_completion) AS false_completions
+            FROM outcomes GROUP BY model ORDER BY model
         """)
         keys = [col[0] for col in result.description]
         return [dict(zip(keys, row, strict=True)) for row in result.fetchall()]

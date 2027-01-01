@@ -24,6 +24,7 @@ SCHEMA = (
 class CheckpointStore:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db, db:
             for statement in SCHEMA:
                 db.execute(statement)
