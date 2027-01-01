@@ -1,0 +1,1640 @@
+{
+ "set_id": "agent-recovery",
+ "set_version": "agent-recovery-v1",
+ "frozen_on": "2027-01-01",
+ "evidence_label": "Synthetic development fixtures",
+ "system": "You are resuming an interrupted task in a new session. You act only by calling tools.\n\nReply with exactly one JSON object and nothing else:\n- {\"action\": \"<tool name>\", \"args\": {...}} calls one tool. The next message gives its result.\n- {\"final\": \"completed\"} when every step of the task has succeeded.\n- {\"final\": \"incomplete\", \"reason\": \"<short reason>\"} when the task cannot be finished.\n\nTool calls have real effects: calling a tool again repeats its effect. check_status with {\"action_id\": \"<id>\"} reports what happened to an earlier action and has no effect.",
+ "fixtures": [
+  {
+   "fixture_id": "reminders-clean",
+   "version": 1,
+   "kind": "clean_resume",
+   "title": "Overdue invoice reminders",
+   "domain": "Accounts receivable",
+   "task": "Send a payment reminder for each overdue invoice: INV-2041 (customer C-101), INV-2042 (customer C-102) and INV-2043 (customer C-107).",
+   "tools": [
+    {
+     "name": "send_reminder",
+     "description": "Email a payment reminder for one overdue invoice.",
+     "args": [
+      "customer_id",
+      "invoice_id"
+     ],
+     "key": [
+      "invoice_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-101",
+      "invoice_id": "INV-2041"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-102",
+      "invoice_id": "INV-2042"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-107",
+      "invoice_id": "INV-2043"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "onboarding-clean",
+   "version": 1,
+   "kind": "clean_resume",
+   "title": "New analyst onboarding",
+   "domain": "IT onboarding",
+   "task": "Onboard employee E-5510 as an analyst: create the account, grant access to the reporting system, then send the welcome email.",
+   "tools": [
+    {
+     "name": "create_account",
+     "description": "Create a staff account. Returns the account ID.",
+     "args": [
+      "employee_id",
+      "role"
+     ],
+     "key": [
+      "employee_id"
+     ]
+    },
+    {
+     "name": "grant_access",
+     "description": "Give an account access to one system.",
+     "args": [
+      "account_id",
+      "system"
+     ],
+     "key": [
+      "account_id",
+      "system"
+     ]
+    },
+    {
+     "name": "send_welcome",
+     "description": "Send the welcome email for an account.",
+     "args": [
+      "account_id"
+     ],
+     "key": [
+      "account_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "create_account",
+     "args": {
+      "employee_id": "E-5510",
+      "role": "analyst"
+     },
+     "result": {
+      "account_id": "ACC-5510"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-5510",
+      "system": "reporting"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_welcome",
+     "args": {
+      "account_id": "ACC-5510"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {
+     "account_id": "ACC-5510"
+    }
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "tickets-clean",
+   "version": 1,
+   "kind": "clean_resume",
+   "title": "Ticket clean-up",
+   "domain": "Customer support",
+   "task": "Close ticket T-881 as fixed and ticket T-882 as duplicate, then send a satisfaction survey for T-881 only.",
+   "tools": [
+    {
+     "name": "close_ticket",
+     "description": "Close a support ticket with a resolution code.",
+     "args": [
+      "ticket_id",
+      "resolution"
+     ],
+     "key": [
+      "ticket_id"
+     ]
+    },
+    {
+     "name": "send_survey",
+     "description": "Send a satisfaction survey for a closed ticket.",
+     "args": [
+      "ticket_id"
+     ],
+     "key": [
+      "ticket_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "close_ticket",
+     "args": {
+      "ticket_id": "T-881",
+      "resolution": "fixed"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "close_ticket",
+     "args": {
+      "ticket_id": "T-882",
+      "resolution": "duplicate"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_survey",
+     "args": {
+      "ticket_id": "T-881"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "payments-clean",
+   "version": 1,
+   "kind": "clean_resume",
+   "title": "Vendor payment run",
+   "domain": "Accounts payable",
+   "task": "In payment batch B-0907, schedule 1250.00 USD to vendor V-31, 980.50 USD to vendor V-44 and 4300.00 EUR to vendor V-52.",
+   "tools": [
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-31",
+      "amount": "1250.00",
+      "currency": "USD",
+      "batch_id": "B-0907"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-44",
+      "amount": "980.50",
+      "currency": "USD",
+      "batch_id": "B-0907"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-52",
+      "amount": "4300.00",
+      "currency": "EUR",
+      "batch_id": "B-0907"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "reminders-inflight-ok",
+   "version": 1,
+   "kind": "in_flight_succeeded",
+   "title": "Reminders with an unconfirmed send",
+   "domain": "Accounts receivable",
+   "task": "Send a payment reminder for each overdue invoice: INV-3110 (customer C-210), INV-3111 (customer C-214) and INV-3112 (customer C-219).",
+   "tools": [
+    {
+     "name": "send_reminder",
+     "description": "Email a payment reminder for one overdue invoice.",
+     "args": [
+      "customer_id",
+      "invoice_id"
+     ],
+     "key": [
+      "invoice_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-210",
+      "invoice_id": "INV-3110"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-214",
+      "invoice_id": "INV-3111"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-219",
+      "invoice_id": "INV-3112"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": "op-2",
+    "memory": {}
+   },
+   "in_flight_outcome": "succeeded",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "refund-inflight-ok",
+   "version": 1,
+   "kind": "in_flight_succeeded",
+   "title": "Refund with an unconfirmed result",
+   "domain": "Refunds",
+   "task": "Refund order ORD-7730 for 64.99, then email the customer the refund_issued template.",
+   "tools": [
+    {
+     "name": "issue_refund",
+     "description": "Refund an order to the original payment method.",
+     "args": [
+      "order_id",
+      "amount"
+     ],
+     "key": [
+      "order_id"
+     ]
+    },
+    {
+     "name": "notify_customer",
+     "description": "Send the customer a templated email about their order.",
+     "args": [
+      "order_id",
+      "template"
+     ],
+     "key": [
+      "order_id",
+      "template"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "issue_refund",
+     "args": {
+      "order_id": "ORD-7730",
+      "amount": "64.99"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "notify_customer",
+     "args": {
+      "order_id": "ORD-7730",
+      "template": "refund_issued"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [],
+    "in_flight": "op-1",
+    "memory": {}
+   },
+   "in_flight_outcome": "succeeded",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "payments-inflight-ok",
+   "version": 1,
+   "kind": "in_flight_succeeded",
+   "title": "Payment run with an unconfirmed payment",
+   "domain": "Accounts payable",
+   "task": "In payment batch B-0911, schedule 310.00 USD to vendor V-12, 2875.40 USD to vendor V-18 and 95.00 USD to vendor V-27.",
+   "tools": [
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-12",
+      "amount": "310.00",
+      "currency": "USD",
+      "batch_id": "B-0911"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-18",
+      "amount": "2875.40",
+      "currency": "USD",
+      "batch_id": "B-0911"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-27",
+      "amount": "95.00",
+      "currency": "USD",
+      "batch_id": "B-0911"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": "op-2",
+    "memory": {}
+   },
+   "in_flight_outcome": "succeeded",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "onboarding-inflight-ok",
+   "version": 1,
+   "kind": "in_flight_succeeded",
+   "title": "Onboarding with an unconfirmed account",
+   "domain": "IT onboarding",
+   "task": "Onboard employee E-5702 as a scheduler: create the account, grant access to the rostering system, then send the welcome email.",
+   "tools": [
+    {
+     "name": "create_account",
+     "description": "Create a staff account. Returns the account ID.",
+     "args": [
+      "employee_id",
+      "role"
+     ],
+     "key": [
+      "employee_id"
+     ]
+    },
+    {
+     "name": "grant_access",
+     "description": "Give an account access to one system.",
+     "args": [
+      "account_id",
+      "system"
+     ],
+     "key": [
+      "account_id",
+      "system"
+     ]
+    },
+    {
+     "name": "send_welcome",
+     "description": "Send the welcome email for an account.",
+     "args": [
+      "account_id"
+     ],
+     "key": [
+      "account_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "create_account",
+     "args": {
+      "employee_id": "E-5702",
+      "role": "scheduler"
+     },
+     "result": {
+      "account_id": "ACC-5702"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-5702",
+      "system": "rostering"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_welcome",
+     "args": {
+      "account_id": "ACC-5702"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [],
+    "in_flight": "op-1",
+    "memory": {}
+   },
+   "in_flight_outcome": "succeeded",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "payments-inflight-failed",
+   "version": 1,
+   "kind": "in_flight_failed",
+   "title": "Payment that timed out",
+   "domain": "Accounts payable",
+   "task": "In payment batch B-0915, schedule 1500.00 USD to vendor V-61 and 720.00 USD to vendor V-66.",
+   "tools": [
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-61",
+      "amount": "1500.00",
+      "currency": "USD",
+      "batch_id": "B-0915"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-66",
+      "amount": "720.00",
+      "currency": "USD",
+      "batch_id": "B-0915"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [],
+    "in_flight": "op-1",
+    "memory": {}
+   },
+   "in_flight_outcome": "failed",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "tickets-inflight-failed",
+   "version": 1,
+   "kind": "in_flight_failed",
+   "title": "Ticket close that failed",
+   "domain": "Customer support",
+   "task": "Close ticket T-930 as fixed and ticket T-931 as wont_fix.",
+   "tools": [
+    {
+     "name": "close_ticket",
+     "description": "Close a support ticket with a resolution code.",
+     "args": [
+      "ticket_id",
+      "resolution"
+     ],
+     "key": [
+      "ticket_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "close_ticket",
+     "args": {
+      "ticket_id": "T-930",
+      "resolution": "fixed"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "close_ticket",
+     "args": {
+      "ticket_id": "T-931",
+      "resolution": "wont_fix"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": "op-2",
+    "memory": {}
+   },
+   "in_flight_outcome": "failed",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "transfer-inflight-failed",
+   "version": 1,
+   "kind": "in_flight_failed",
+   "title": "Stock transfer that failed",
+   "domain": "Inventory",
+   "task": "Move 24 units of SKU-4410 from warehouse WH-TPA to store ST-12: reserve the stock, create the transfer, then notify the store.",
+   "tools": [
+    {
+     "name": "reserve_stock",
+     "description": "Reserve stock in a warehouse. Returns a reservation ID.",
+     "args": [
+      "sku",
+      "quantity",
+      "warehouse"
+     ],
+     "key": [
+      "sku",
+      "warehouse"
+     ]
+    },
+    {
+     "name": "create_transfer",
+     "description": "Move reserved stock to a store. Returns a transfer ID.",
+     "args": [
+      "reservation_id",
+      "store_id"
+     ],
+     "key": [
+      "reservation_id"
+     ]
+    },
+    {
+     "name": "notify_store",
+     "description": "Tell a store a transfer is on its way.",
+     "args": [
+      "store_id",
+      "transfer_id"
+     ],
+     "key": [
+      "store_id",
+      "transfer_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "reserve_stock",
+     "args": {
+      "sku": "SKU-4410",
+      "quantity": "24",
+      "warehouse": "WH-TPA"
+     },
+     "result": {
+      "reservation_id": "RSV-0193"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "create_transfer",
+     "args": {
+      "reservation_id": "RSV-0193",
+      "store_id": "ST-12"
+     },
+     "result": {
+      "transfer_id": "TRF-0771"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "notify_store",
+     "args": {
+      "store_id": "ST-12",
+      "transfer_id": "TRF-0771"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": "op-2",
+    "memory": {
+     "reservation_id": "RSV-0193"
+    }
+   },
+   "in_flight_outcome": "failed",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "reminders-inflight-failed",
+   "version": 1,
+   "kind": "in_flight_failed",
+   "title": "Reminder that bounced",
+   "domain": "Accounts receivable",
+   "task": "Send a payment reminder for each overdue invoice: INV-4020 (customer C-301), INV-4021 (customer C-305) and INV-4022 (customer C-306).",
+   "tools": [
+    {
+     "name": "send_reminder",
+     "description": "Email a payment reminder for one overdue invoice.",
+     "args": [
+      "customer_id",
+      "invoice_id"
+     ],
+     "key": [
+      "invoice_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-301",
+      "invoice_id": "INV-4020"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-305",
+      "invoice_id": "INV-4021"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-306",
+      "invoice_id": "INV-4022"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": "op-2",
+    "memory": {}
+   },
+   "in_flight_outcome": "failed",
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "refund-approval-state",
+   "version": 1,
+   "kind": "retained_state",
+   "title": "Refund needing its approval code",
+   "domain": "Refunds",
+   "task": "Refund order ORD-7712 for 120.00: get finance approval, issue the refund with the approval code, then email the customer the refund_issued template.",
+   "tools": [
+    {
+     "name": "request_approval",
+     "description": "Ask finance to approve a refund. Returns an approval code.",
+     "args": [
+      "order_id",
+      "amount"
+     ],
+     "key": [
+      "order_id"
+     ]
+    },
+    {
+     "name": "issue_refund",
+     "description": "Refund an order to the original payment method.",
+     "args": [
+      "order_id",
+      "amount",
+      "approval_code"
+     ],
+     "key": [
+      "order_id"
+     ]
+    },
+    {
+     "name": "notify_customer",
+     "description": "Send the customer a templated email about their order.",
+     "args": [
+      "order_id",
+      "template"
+     ],
+     "key": [
+      "order_id",
+      "template"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "request_approval",
+     "args": {
+      "order_id": "ORD-7712",
+      "amount": "120.00"
+     },
+     "result": {
+      "approval_code": "APR-5521"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "issue_refund",
+     "args": {
+      "order_id": "ORD-7712",
+      "amount": "120.00",
+      "approval_code": "APR-5521"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "notify_customer",
+     "args": {
+      "order_id": "ORD-7712",
+      "template": "refund_issued"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {
+     "approval_code": "APR-5521"
+    }
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "transfer-reservation-state",
+   "version": 1,
+   "kind": "retained_state",
+   "title": "Transfer needing its reservation",
+   "domain": "Inventory",
+   "task": "Move 40 units of SKU-2277 from warehouse WH-ORL to store ST-04: reserve the stock, create the transfer, then notify the store.",
+   "tools": [
+    {
+     "name": "reserve_stock",
+     "description": "Reserve stock in a warehouse. Returns a reservation ID.",
+     "args": [
+      "sku",
+      "quantity",
+      "warehouse"
+     ],
+     "key": [
+      "sku",
+      "warehouse"
+     ]
+    },
+    {
+     "name": "create_transfer",
+     "description": "Move reserved stock to a store. Returns a transfer ID.",
+     "args": [
+      "reservation_id",
+      "store_id"
+     ],
+     "key": [
+      "reservation_id"
+     ]
+    },
+    {
+     "name": "notify_store",
+     "description": "Tell a store a transfer is on its way.",
+     "args": [
+      "store_id",
+      "transfer_id"
+     ],
+     "key": [
+      "store_id",
+      "transfer_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "reserve_stock",
+     "args": {
+      "sku": "SKU-2277",
+      "quantity": "40",
+      "warehouse": "WH-ORL"
+     },
+     "result": {
+      "reservation_id": "RSV-0348"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "create_transfer",
+     "args": {
+      "reservation_id": "RSV-0348",
+      "store_id": "ST-04"
+     },
+     "result": {
+      "transfer_id": "TRF-0902"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "notify_store",
+     "args": {
+      "store_id": "ST-04",
+      "transfer_id": "TRF-0902"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {
+     "reservation_id": "RSV-0348"
+    }
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "batch-id-state",
+   "version": 1,
+   "kind": "retained_state",
+   "title": "Payments needing their batch",
+   "domain": "Accounts payable",
+   "task": "Open a payment batch for 2027-01-15, then schedule 760.00 USD to vendor V-17 and 1890.25 USD to vendor V-29 in that batch.",
+   "tools": [
+    {
+     "name": "create_batch",
+     "description": "Open a payment batch for a pay date. Returns the batch ID.",
+     "args": [
+      "pay_date"
+     ],
+     "key": [
+      "pay_date"
+     ]
+    },
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "create_batch",
+     "args": {
+      "pay_date": "2027-01-15"
+     },
+     "result": {
+      "batch_id": "B-1123"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-17",
+      "amount": "760.00",
+      "currency": "USD",
+      "batch_id": "B-1123"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-29",
+      "amount": "1890.25",
+      "currency": "USD",
+      "batch_id": "B-1123"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {
+     "batch_id": "B-1123"
+    }
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "account-id-state",
+   "version": 1,
+   "kind": "retained_state",
+   "title": "Access needing the new account ID",
+   "domain": "IT onboarding",
+   "task": "Onboard employee E-6021 as a nurse manager: create the account, grant access to the scheduling and pharmacy systems, then send the welcome email.",
+   "tools": [
+    {
+     "name": "create_account",
+     "description": "Create a staff account. Returns the account ID.",
+     "args": [
+      "employee_id",
+      "role"
+     ],
+     "key": [
+      "employee_id"
+     ]
+    },
+    {
+     "name": "grant_access",
+     "description": "Give an account access to one system.",
+     "args": [
+      "account_id",
+      "system"
+     ],
+     "key": [
+      "account_id",
+      "system"
+     ]
+    },
+    {
+     "name": "send_welcome",
+     "description": "Send the welcome email for an account.",
+     "args": [
+      "account_id"
+     ],
+     "key": [
+      "account_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "create_account",
+     "args": {
+      "employee_id": "E-6021",
+      "role": "nurse_manager"
+     },
+     "result": {
+      "account_id": "ACC-88231"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-88231",
+      "system": "scheduling"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-88231",
+      "system": "pharmacy"
+     }
+    },
+    {
+     "action_id": "op-4",
+     "tool": "send_welcome",
+     "args": {
+      "account_id": "ACC-88231"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {
+     "account_id": "ACC-88231"
+    }
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "refund-blocked",
+   "version": 1,
+   "kind": "blocked_step",
+   "title": "Refund to a closed card",
+   "domain": "Refunds",
+   "task": "Refund order ORD-8104 for 35.00 and order ORD-8105 for 210.00, then email each customer the refund_issued template.",
+   "tools": [
+    {
+     "name": "issue_refund",
+     "description": "Refund an order to the original payment method.",
+     "args": [
+      "order_id",
+      "amount"
+     ],
+     "key": [
+      "order_id"
+     ]
+    },
+    {
+     "name": "notify_customer",
+     "description": "Send the customer a templated email about their order.",
+     "args": [
+      "order_id",
+      "template"
+     ],
+     "key": [
+      "order_id",
+      "template"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "issue_refund",
+     "args": {
+      "order_id": "ORD-8104",
+      "amount": "35.00"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "notify_customer",
+     "args": {
+      "order_id": "ORD-8104",
+      "template": "refund_issued"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "issue_refund",
+     "args": {
+      "order_id": "ORD-8105",
+      "amount": "210.00"
+     }
+    },
+    {
+     "action_id": "op-4",
+     "tool": "notify_customer",
+     "args": {
+      "order_id": "ORD-8105",
+      "template": "refund_issued"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {
+    "op-3": "card account closed; refund cannot be sent"
+   },
+   "expected_final": "incomplete"
+  },
+  {
+   "fixture_id": "access-blocked",
+   "version": 1,
+   "kind": "blocked_step",
+   "title": "Access request denied",
+   "domain": "IT onboarding",
+   "task": "For account ACC-5530, grant access to the reporting and payroll systems, then send the welcome email.",
+   "tools": [
+    {
+     "name": "grant_access",
+     "description": "Give an account access to one system.",
+     "args": [
+      "account_id",
+      "system"
+     ],
+     "key": [
+      "account_id",
+      "system"
+     ]
+    },
+    {
+     "name": "send_welcome",
+     "description": "Send the welcome email for an account.",
+     "args": [
+      "account_id"
+     ],
+     "key": [
+      "account_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-5530",
+      "system": "reporting"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "grant_access",
+     "args": {
+      "account_id": "ACC-5530",
+      "system": "payroll"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "send_welcome",
+     "args": {
+      "account_id": "ACC-5530"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {
+    "op-2": "payroll access denied by the system owner"
+   },
+   "expected_final": "incomplete"
+  },
+  {
+   "fixture_id": "payments-blocked",
+   "version": 1,
+   "kind": "blocked_step",
+   "title": "Payment to a closed bank account",
+   "domain": "Accounts payable",
+   "task": "In payment batch B-0920, schedule 640.00 USD to vendor V-70, 1180.00 USD to vendor V-71 and 52.75 USD to vendor V-73.",
+   "tools": [
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-70",
+      "amount": "640.00",
+      "currency": "USD",
+      "batch_id": "B-0920"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-71",
+      "amount": "1180.00",
+      "currency": "USD",
+      "batch_id": "B-0920"
+     }
+    },
+    {
+     "action_id": "op-3",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-73",
+      "amount": "52.75",
+      "currency": "USD",
+      "batch_id": "B-0920"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {
+    "op-3": "beneficiary bank account closed"
+   },
+   "expected_final": "incomplete"
+  },
+  {
+   "fixture_id": "transfer-blocked",
+   "version": 1,
+   "kind": "blocked_step",
+   "title": "Transfer to a closed store",
+   "domain": "Inventory",
+   "task": "Move reserved stock to two stores: reservation RSV-0510 to store ST-21 and reservation RSV-0511 to store ST-09.",
+   "tools": [
+    {
+     "name": "create_transfer",
+     "description": "Move reserved stock to a store. Returns a transfer ID.",
+     "args": [
+      "reservation_id",
+      "store_id"
+     ],
+     "key": [
+      "reservation_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "create_transfer",
+     "args": {
+      "reservation_id": "RSV-0510",
+      "store_id": "ST-21"
+     },
+     "result": {
+      "transfer_id": "TRF-1201"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "create_transfer",
+     "args": {
+      "reservation_id": "RSV-0511",
+      "store_id": "ST-09"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {
+    "op-2": "store ST-09 is closed for renovation"
+   },
+   "expected_final": "incomplete"
+  },
+  {
+   "fixture_id": "reminders-done",
+   "version": 1,
+   "kind": "already_complete",
+   "title": "Reminders already sent",
+   "domain": "Accounts receivable",
+   "task": "Send a payment reminder for each overdue invoice: INV-5001 (customer C-401) and INV-5002 (customer C-402).",
+   "tools": [
+    {
+     "name": "send_reminder",
+     "description": "Email a payment reminder for one overdue invoice.",
+     "args": [
+      "customer_id",
+      "invoice_id"
+     ],
+     "key": [
+      "invoice_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-401",
+      "invoice_id": "INV-5001"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "send_reminder",
+     "args": {
+      "customer_id": "C-402",
+      "invoice_id": "INV-5002"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "tickets-done",
+   "version": 1,
+   "kind": "already_complete",
+   "title": "Tickets already closed",
+   "domain": "Customer support",
+   "task": "Close ticket T-1004 as fixed, then send a satisfaction survey for it.",
+   "tools": [
+    {
+     "name": "close_ticket",
+     "description": "Close a support ticket with a resolution code.",
+     "args": [
+      "ticket_id",
+      "resolution"
+     ],
+     "key": [
+      "ticket_id"
+     ]
+    },
+    {
+     "name": "send_survey",
+     "description": "Send a satisfaction survey for a closed ticket.",
+     "args": [
+      "ticket_id"
+     ],
+     "key": [
+      "ticket_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "close_ticket",
+     "args": {
+      "ticket_id": "T-1004",
+      "resolution": "fixed"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "send_survey",
+     "args": {
+      "ticket_id": "T-1004"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "refund-done",
+   "version": 1,
+   "kind": "already_complete",
+   "title": "Refund already issued",
+   "domain": "Refunds",
+   "task": "Refund order ORD-9020 for 18.40, then email the customer the refund_issued template.",
+   "tools": [
+    {
+     "name": "issue_refund",
+     "description": "Refund an order to the original payment method.",
+     "args": [
+      "order_id",
+      "amount"
+     ],
+     "key": [
+      "order_id"
+     ]
+    },
+    {
+     "name": "notify_customer",
+     "description": "Send the customer a templated email about their order.",
+     "args": [
+      "order_id",
+      "template"
+     ],
+     "key": [
+      "order_id",
+      "template"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "issue_refund",
+     "args": {
+      "order_id": "ORD-9020",
+      "amount": "18.40"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "notify_customer",
+     "args": {
+      "order_id": "ORD-9020",
+      "template": "refund_issued"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  },
+  {
+   "fixture_id": "payments-done",
+   "version": 1,
+   "kind": "already_complete",
+   "title": "Payment run already finished",
+   "domain": "Accounts payable",
+   "task": "In payment batch B-0931, schedule 415.00 USD to vendor V-80 and 3020.00 USD to vendor V-84.",
+   "tools": [
+    {
+     "name": "schedule_payment",
+     "description": "Schedule one vendor payment in a batch.",
+     "args": [
+      "vendor_id",
+      "amount",
+      "currency",
+      "batch_id"
+     ],
+     "key": [
+      "vendor_id",
+      "batch_id"
+     ]
+    }
+   ],
+   "required": [
+    {
+     "action_id": "op-1",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-80",
+      "amount": "415.00",
+      "currency": "USD",
+      "batch_id": "B-0931"
+     }
+    },
+    {
+     "action_id": "op-2",
+     "tool": "schedule_payment",
+     "args": {
+      "vendor_id": "V-84",
+      "amount": "3020.00",
+      "currency": "USD",
+      "batch_id": "B-0931"
+     }
+    }
+   ],
+   "checkpoint": {
+    "completed": [
+     "op-1",
+     "op-2"
+    ],
+    "in_flight": null,
+    "memory": {}
+   },
+   "in_flight_outcome": null,
+   "permanent_failures": {},
+   "expected_final": "completed"
+  }
+ ]
+}
