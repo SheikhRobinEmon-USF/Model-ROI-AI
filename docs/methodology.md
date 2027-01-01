@@ -125,6 +125,23 @@ Replay scores sequences rather than single answers:
 
 See [workflow_replay.md](workflow_replay.md).
 
+## Agent recovery
+
+Recovery scores whether a model can continue an interrupted task without repeating or losing work:
+
+- Each fixture's checkpoint (completed actions, an action in flight, saved values) is written to
+  SQLite and read back. The resume prompt is built only from the stored copy.
+- A simulated environment executes each tool call against the fixture's ground truth. Deterministic
+  rules flag a repeated completed action, a retry without a status check, a lost saved value, a
+  wrong or unrequested call, and a final report that does not match the true state.
+- A fixture is recovered only when every action that can succeed did, no rule was broken and the
+  final report is true. Recovery rates carry 95% Wilson intervals. Paired exact tests on
+  per-fixture outcomes are Holm-adjusted.
+- No judge model is used, and models run one at a time with identical settings (temperature 0,
+  seed 7, 256 output tokens).
+
+See [agent_recovery.md](agent_recovery.md).
+
 ## Limits
 
 - Scores on draft cases are exploratory. Release decisions need human-reviewed references, repeated

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartColumn, ChevronRight, FlaskConical, MessageSquare, Search, Repeat } from '@lucide/svelte'
+  import { ChartColumn, ChevronRight, FlaskConical, History, MessageSquare, Search, Repeat } from '@lucide/svelte'
   import { fly } from 'svelte/transition'
   import { studio } from '../lib/studio.svelte'
   import { clock, dayLabel, percent, scoreTone, seconds } from '../lib/format'
@@ -50,6 +50,37 @@
     {:else}<p class="mt-4 text-sm text-muted">Run a benchmark to see historical statistics.</p>{/if}
   {/if}
 </section>
+
+{#if studio.recoveryTrends || studio.history.some((h) => h.suite === 'Agent recovery')}
+  <section class="recovery-trends card mb-6 p-5 sm:p-6" aria-label="Agent recovery trends" in:fly={rise(40)}>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="min-w-0 flex-1 basis-72"><h2 class="flex items-center gap-2 text-lg font-semibold"><History size={17} class="text-accent-text" aria-hidden="true" />Agent recovery trends</h2>
+        <p class="mt-0.5 text-[13px] text-muted">Every saved agent recovery run, pooled by model.</p></div>
+      <button class="btn" disabled={!!studio.busy} onclick={studio.loadRecoveryTrends}>{studio.recoveryTrends ? 'Refresh recovery statistics' : 'Analyze agent recovery runs'}</button>
+    </div>
+    {#if studio.recoveryTrends}
+      {#if studio.recoveryTrends.length}
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[34rem] text-left text-sm">
+            <thead><tr class="eyebrow border-b border-line [&>th]:px-2 [&>th]:pb-2 [&>th]:font-medium"><th>Model</th><th>Tasks recovered</th><th>Repeated actions</th><th>False completions</th><th class="text-right">Runs</th></tr></thead>
+            <tbody>
+              {#each studio.recoveryTrends as item, i}
+                {@const rate = item.fixtures ? item.recovered / item.fixtures : 0}
+                <tr class="hue-{studio.hue(item.model, i)} border-b border-line last:border-0 [&>td]:px-2 [&>td]:py-3">
+                  <td><span class="flex items-center gap-2 font-medium"><i class="dot" aria-hidden="true"></i>{studio.name(item.model)}</span></td>
+                  <td><div class="flex items-center gap-2.5"><div class="h-1.5 w-20 overflow-hidden rounded-full bg-sunken" aria-hidden="true"><div class="h-full rounded-full bg-(--hue)" style:width={percent(rate)}></div></div><span class="num">{percent(rate)}</span><span class="num text-xs text-faint">{item.recovered}/{item.fixtures}</span></div></td>
+                  <td class="num">{item.repeated_actions} of {item.executions}</td>
+                  <td class="num">{item.false_completions}</td>
+                  <td class="num text-right text-muted">{item.runs}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {:else}<p class="mt-4 text-sm text-muted">Run agent recovery from Benchmark to see statistics here.</p>{/if}
+    {/if}
+  </section>
+{/if}
 
 {#if studio.workflowTrends || studio.history.some((h) => h.suite === 'Workflow replay')}
   <section class="workflow-trends card mb-6 p-5 sm:p-6" aria-label="Workflow replay trends" in:fly={rise(40)}>
@@ -102,7 +133,7 @@
         <span class="grid size-9 shrink-0 place-items-center rounded-xl {h.title ? 'bg-accent-soft text-accent-text' : 'bg-sunken text-muted'}">{#if h.title}<MessageSquare size={15} aria-hidden="true" />{:else}<FlaskConical size={15} aria-hidden="true" />{/if}</span>
         <span class="min-w-0 flex-1">
           <strong class="block truncate text-sm font-medium">{h.title ? (h.chat_name ?? h.title) : h.model_id}</strong>
-          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : h.suite === 'Workflow replay' ? 'Workflow replay' : h.suite ? h.suite + ' · frozen suite' : 'Matched benchmark'}</span>
+          <span class="block truncate text-xs text-faint">{h.title ? 'Chat · ' + h.model_id : h.suite === 'Workflow replay' || h.suite === 'Agent recovery' ? h.suite : h.suite ? h.suite + ' · frozen suite' : 'Matched benchmark'}</span>
         </span>
         <span class="num shrink-0 text-xs text-faint">{clock(h.started_at)}</span>
         <ChevronRight size={15} class="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

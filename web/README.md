@@ -23,7 +23,7 @@ figure on screen comes from that API.
 - **Prompt lab**: answers appear side by side as each model finishes; **Metrics** shows tokens,
   decode speed and the judge's per-dimension grades.
 - **Benchmark** and **Results**: workload and threshold setup, ranking, per-case inspector, workflow
-  replay matrix and routing simulator.
+  replay matrix, agent recovery results and routing simulator.
 - **History**: saved runs grouped by day, with pooled trends.
 
 The progress bar shows the stage the server reports (prepare, generate, grade, save). Each model
@@ -90,6 +90,7 @@ src/
     CommandPalette.svelte keyboard command menu
     AddModelDialog.svelte upload, download or customize your own model
     ReplayResults.svelte  workflow replay: completion, turn matrix and failed-turn detail
+    RecoveryResults.svelte agent recovery: recovery rate, repeats, task matrix and step trace
     RoutingSimulator.svelte risk tiers, volumes and prices; routing versus one model, with reasons
     RunProgress.svelte    live stage indicator
     ScoreRing.svelte, Rubric.svelte, SplitRating.svelte, ModeSwitch.svelte, RoutingNote.svelte

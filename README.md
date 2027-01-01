@@ -23,6 +23,8 @@ measured model results.
   without a judge. The run is refused if the suite has changed.
 - **Workflow replay**: 12 three-turn workflows (extract, correct, summarize) with deterministic
   checks on every turn. A workflow passes only if every turn passes.
+- **Agent recovery**: 24 interrupted tool-using tasks, each resumed in a new session from a SQLite
+  checkpoint. Deterministic checks catch lost state, repeated actions and false completion claims.
 - **Routing simulator**: from a saved benchmark, route each task category to the cheapest model that
   meets that category's quality requirement, and compare the result with using one model for
   everything.
@@ -58,6 +60,8 @@ storage and troubleshooting.
 | ![Benchmark results](docs/images/web_results.png) | ![Routing simulator](docs/images/web_routing.png) |
 | **Workflow replay** | **Hospital Ops suite** |
 | ![Workflow replay](docs/images/web_replay.png) | ![Frozen suite](docs/images/web_frozen_suite.png) |
+| **Agent recovery** | **Agent recovery: task detail** |
+| ![Agent recovery](docs/images/web_recovery.png) | ![Agent recovery task detail](docs/images/web_recovery_detail.png) |
 
 ## How results are produced
 
@@ -70,7 +74,7 @@ storage and troubleshooting.
 
 Details: [methodology](docs/methodology.md), [architecture](docs/architecture.md),
 [Hospital Ops suite](docs/hospital_ops_benchmark.md), [workflow replay](docs/workflow_replay.md),
-[routing simulator](docs/routing_simulator.md).
+[agent recovery](docs/agent_recovery.md), [routing simulator](docs/routing_simulator.md).
 
 ## Limitations
 
@@ -90,11 +94,11 @@ src/modelroi/
   api/          FastAPI app and /studio routes
   providers/    Ollama client, hosted routes, user-added models
   graders/      exact checks, per-turn replay checks, judge grading
-  execution/    benchmark runner and workflow replay
+  execution/    benchmark runner, workflow replay and agent recovery
   datasets/     case validation and the bundled suites
-  storage/      SQLite history and DuckDB analytics
+  storage/      SQLite history, agent checkpoints and DuckDB analytics
   routing.py    risk-weighted routing
-datasets/       benchmark cases, workflows, routing fixtures, Hospital Ops suite
+datasets/       benchmark cases, workflows, recovery and routing fixtures, Hospital Ops suite
 evals/holdout/  release holdout gate
 scripts/        launcher and Hospital Ops suite tooling
 tests/          offline tests (no network, no models)

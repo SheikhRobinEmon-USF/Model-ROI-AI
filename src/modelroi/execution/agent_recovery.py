@@ -423,10 +423,11 @@ def summary_text(runs: list[dict], names) -> str:
     parts = []
     for run in runs:
         s = run["summary"]
+        repeats, claims = s["repeated_actions"], s["false_completions"]
         parts.append(
             f"{names(run['model_id'])} recovered {s['recovered']} of {s['fixtures']} interrupted tasks, "
-            f"repeated {s['repeated_actions']} completed actions and claimed completion falsely in "
-            f"{s['false_completions']}"
+            f"repeated {repeats} completed {'action' if repeats == 1 else 'actions'} and falsely claimed "
+            f"completion on {claims} {'task' if claims == 1 else 'tasks'}"
         )
     return "; ".join(parts) + ". Synthetic development fixtures; not a claim of overall model quality."
 

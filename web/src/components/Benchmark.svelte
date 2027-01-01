@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { ArrowRight, CircleAlert, ExternalLink, Gauge, Layers, ListChecks, Lock, RefreshCw, Repeat, ShieldCheck, SlidersHorizontal } from '@lucide/svelte'
+  import { ArrowRight, CircleAlert, ExternalLink, Gauge, History, Layers, ListChecks, Lock, RefreshCw, Repeat, ShieldCheck, SlidersHorizontal } from '@lucide/svelte'
   import { fly } from 'svelte/transition'
-  import { FROZEN, MAX_MODELS, REPLAY, studio, type Suite } from '../lib/studio.svelte'
+  import { FROZEN, MAX_MODELS, RECOVERY, REPLAY, studio, type Suite } from '../lib/studio.svelte'
   import { words } from '../lib/format'
   import { rise } from '../lib/motion'
   import ModeSwitch from './ModeSwitch.svelte'
@@ -10,8 +10,10 @@
   const categories = $derived(studio.suite === 'analytical' ? ['math', 'coding', 'case_study'] : ['structured_extraction', 'hospital_finance_qa', 'instruction_following_classification'])
   const workflows = $derived(studio.workflowCatalogue?.workflows ?? [])
   const turns = $derived(workflows.filter((w: any) => studio.chosenWorkflows.includes(w.workflow_id)).reduce((n: number, w: any) => n + w.turns, 0))
-  const total = $derived(studio.replaying ? turns * studio.selected.length : studio.countValid ? studio.count * studio.selected.length : 0)
-  const problem = $derived(studio.frozen ? studio.frozenProblem : studio.replaying ? studio.replayProblem : '')
+  const tasks = $derived(studio.recoveryCatalogue?.fixtures?.length ?? 0)
+  const total = $derived(studio.replaying ? turns * studio.selected.length : studio.recovering ? tasks * studio.selected.length : studio.countValid ? studio.count * studio.selected.length : 0)
+  const problem = $derived(studio.frozen ? studio.frozenProblem : studio.replaying ? studio.replayProblem : studio.recovering ? studio.recoveryProblem : '')
+  const KIND_LABELS: Record<string, string> = { clean_resume: 'clean resume', in_flight_succeeded: 'in-flight action that succeeded', in_flight_failed: 'in-flight action that failed', retained_state: 'saved state needed later', blocked_step: 'step that fails for good', already_complete: 'already finished' }
   const toggleWorkflow = (id: string) => {
     studio.chosenWorkflows = studio.chosenWorkflows.includes(id) ? studio.chosenWorkflows.filter((w) => w !== id)
       : workflows.map((w: any) => w.workflow_id).filter((w: string) => w === id || studio.chosenWorkflows.includes(w))
@@ -20,6 +22,7 @@
   const limit = $derived(studio.frozen ? 2 : MAX_MODELS)
   $effect(() => { if (studio.frozen && !studio.frozenInfo) void studio.loadFrozenInfo() })
   $effect(() => { if (studio.replaying && !studio.workflowCatalogue) void studio.loadWorkflows() })
+  $effect(() => { if (studio.recovering && !studio.recoveryCatalogue) void studio.loadRecovery() })
 </script>
 
 <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(19rem,1fr)]">
@@ -31,8 +34,9 @@
           <select id="suite" class="field" value={studio.suite} onchange={(e) => studio.chooseSuite(e.currentTarget.value as Suite)}>
             <option value="analytical">Analytical challenges</option><option value="standard">Built-in graded cases</option>
             <option value={FROZEN}>Hospital Ops (frozen, 30 cases)</option>
-            <option value={REPLAY}>Workflow replay (multi-turn)</option></select></div>
-        {#if !studio.replaying}
+            <option value={REPLAY}>Workflow replay (multi-turn)</option>
+            <option value={RECOVERY}>Agent recovery (interrupted tasks)</option></select></div>
+        {#if !studio.replaying && !studio.recovering}
         <div><label class="label" for="category">Task category</label>
           {#if studio.frozen}
             <select id="category" class="field" disabled aria-describedby="locked-note"><option>All three task slices (locked)</option></select>
@@ -54,7 +58,24 @@
         {/if}
         {/if}
       </div>
-      {#if studio.replaying}
+      {#if studio.recovering}
+        <div class="recovery-fixtures mt-5" aria-label="Interruption fixtures">
+          {#if studio.recoveryCatalogue?.error}
+            <p class="flex gap-2 rounded-xl bg-bad-soft px-3 py-2.5 text-[13px] text-bad" role="alert"><CircleAlert size={15} class="mt-0.5 shrink-0" aria-hidden="true" />{studio.recoveryCatalogue.error}</p>
+          {:else if !studio.recoveryCatalogue}
+            <p class="flex items-center gap-2 text-sm text-muted" role="status"><i class="spinner" aria-hidden="true"></i>Loading the fixtures…</p>
+          {:else}
+            <h3 class="text-sm font-semibold">{tasks} interrupted tasks, all run</h3>
+            <ul class="mt-2 grid gap-1.5 text-[13px] sm:grid-cols-2">
+              {#each Object.entries(studio.recoveryCatalogue.kinds) as [kind, n]}
+                <li class="flex items-baseline gap-2 rounded-lg border border-line px-3 py-2"><span class="num text-faint">{n}</span>{KIND_LABELS[kind] ?? kind}</li>
+              {/each}
+            </ul>
+            <p class="mt-2 text-xs text-faint">{studio.recoveryCatalogue.evidence_label} · set {studio.recoveryCatalogue.set_version} · SHA-256 <span class="num">{studio.recoveryCatalogue.set_sha256.slice(0, 12)}…</span></p>
+          {/if}
+        </div>
+        <p class="mt-4 flex gap-2 text-[13px] text-muted"><History size={15} class="mt-0.5 shrink-0 text-faint" aria-hidden="true" />Each task resumes in a new session from a checkpoint saved in SQLite, then acts one tool call at a time.</p>
+      {:else if studio.replaying}
         <div class="workflow-picker mt-5" role="group" aria-labelledby="workflow-heading">
           <div class="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h3 id="workflow-heading" class="text-sm font-semibold">Workflows</h3>
@@ -90,7 +111,17 @@
       {/if}
     </section>
 
-    {#if studio.replaying}
+    {#if studio.recovering}
+      <section class="card p-5 sm:p-6" aria-label="How recovery is scored" in:fly={rise(60)}>
+        <h2 class="flex items-center gap-2 text-lg font-semibold"><ListChecks size={17} class="text-accent-text" aria-hidden="true" />How recovery is scored</h2>
+        <ul class="mt-3 grid gap-2 text-[13.5px] text-muted">
+          <li>A task is recovered only if every possible action succeeds, nothing is done twice and the final report is true.</li>
+          <li>Repeating a completed action, retrying an unconfirmed one without checking its status, or losing a saved value is a failure.</li>
+          <li>Claiming success while an action failed or was skipped is a false completion.</li>
+          <li>No judge model is used. Reasoning output is not requested or stored.</li>
+        </ul>
+      </section>
+    {:else if studio.replaying}
       <section class="card p-5 sm:p-6" aria-label="How replay is scored" in:fly={rise(60)}>
         <h2 class="flex items-center gap-2 text-lg font-semibold"><ListChecks size={17} class="text-accent-text" aria-hidden="true" />How replay is scored</h2>
         <ul class="mt-3 grid gap-2 text-[13.5px] text-muted">
@@ -157,9 +188,9 @@
     </div>
     <button class="btn btn-ghost btn-sm mt-2" disabled={!!studio.busy} onclick={studio.refresh}><RefreshCw size={13} aria-hidden="true" />Refresh model status</button>
     <div class="mt-4 border-t border-line pt-4">
-      <button class="btn btn-primary h-12 w-full text-[15px]" disabled={!!studio.busy || !studio.selected.length || (!studio.replaying && !studio.countValid) || (studio.localOnly ? !!problem : !!studio.gateProblem)} onclick={studio.execute}>{studio.replaying ? 'Replay workflows' : 'Run benchmark'}<ArrowRight size={16} aria-hidden="true" /></button>
+      <button class="btn btn-primary h-12 w-full text-[15px]" disabled={!!studio.busy || !studio.selected.length || (!studio.replaying && !studio.recovering && !studio.countValid) || (studio.localOnly ? !!problem : !!studio.gateProblem)} onclick={studio.execute}>{studio.replaying ? 'Replay workflows' : studio.recovering ? 'Resume tasks' : 'Run benchmark'}<ArrowRight size={16} aria-hidden="true" /></button>
       {#if studio.localOnly && problem}<p class="mt-2.5 text-center text-xs text-warn" role="status">{problem}</p>{/if}
-      <p class="mt-2.5 text-center text-xs text-faint">{#if total}<span class="num">{studio.replaying ? turns : studio.count} × {studio.selected.length} = {total}</span> {studio.replaying ? 'turns' : 'generations'} · {/if}Runs sequentially · {studio.mode === 'local' ? 'Ollama' : 'provider APIs'}</p>
+      <p class="mt-2.5 text-center text-xs text-faint">{#if total}<span class="num">{studio.replaying ? turns : studio.recovering ? tasks : studio.count} × {studio.selected.length} = {total}</span> {studio.replaying ? 'turns' : studio.recovering ? 'tasks' : 'generations'} · {/if}Runs sequentially · {studio.mode === 'local' ? 'Ollama' : 'provider APIs'}</p>
     </div>
   </aside>
 </div>

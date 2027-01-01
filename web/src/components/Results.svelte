@@ -45,6 +45,7 @@
       ...(r.metrics.field_micro_f1 != null ? [[frozen ? 'Answer field F1' : 'Extraction field F1', r.metrics.field_micro_f1.toFixed(3)]] : []),
     ] : []),
   ]
+  import RecoveryResults from './RecoveryResults.svelte'
   import ReplayResults from './ReplayResults.svelte'
   import RoutingSimulator from './RoutingSimulator.svelte'
 </script>
@@ -57,6 +58,8 @@
   </div>
 {:else if report.evidence_type === 'workflow_replay'}
   <ReplayResults {report} />
+{:else if report.evidence_type === 'agent_recovery'}
+  <RecoveryResults {report} />
 {:else}
   <div class="toolbar mb-4 flex flex-wrap items-center gap-2">
     <span class="chip">{report.answers ? 'Prompt comparison' : frozen ? 'Frozen suite · ' + report.suite.title : 'Matched workload'}</span>

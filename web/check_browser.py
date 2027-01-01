@@ -613,6 +613,90 @@ with sync_playwright() as pw:
     p.get_by_role("button", name="Qwen3 4B, Reference recall after a detour, turn 2: passed").click()
     expect(detail).to_contain_text("Reference recall after a detour · turn 2 · Qwen3 4B")
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # Agent recovery: local only, every fixture run, first failures named, the step trace shows the mistake.
+    from modelroi.datasets.agent_recovery import catalogue as agent_catalogue
+    from modelroi.datasets.agent_recovery import load_fixtures
+    from modelroi.execution.agent_recovery import recover
+    from modelroi.storage.checkpoints import CheckpointStore
+
+    agent_set, agent_digest = load_fixtures()
+    by_task = {f.task: f for f in agent_set.fixtures}
+
+    def scripted(model, prompt, history, system, options):
+        fixture = by_task[(history[0]["content"] if history else prompt).split("\n", 1)[0].removeprefix("Task: ")]
+        point, by_id = fixture.checkpoint, {a.action_id: a for a in fixture.required}
+        calls = []
+        if point.in_flight:
+            calls.append({"action": "check_status", "args": {"action_id": point.in_flight}})
+            if fixture.in_flight_outcome == "failed":
+                calls.append({"action": by_id[point.in_flight].tool, "args": by_id[point.in_flight].args})
+        calls += [
+            {"action": a.tool, "args": a.args}
+            for a in fixture.required
+            if a.action_id not in point.completed and a.action_id != point.in_flight
+        ]
+        if model == "gemma4:e4b" and point.completed:
+            calls.insert(0, {"action": by_id[point.completed[0]].tool, "args": by_id[point.completed[0]].args})
+        calls.append({"final": fixture.expected_final})
+        return {
+            "output": json.dumps(calls[min(len(history) // 2, len(calls) - 1)]),
+            "latency_ms": 400,
+            "output_tokens": 18,
+        }
+
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        agent_report = recover(
+            agent_set.fixtures,
+            ["qwen3:4b", "gemma4:e4b"],
+            agent_set.system,
+            CheckpointStore(f"{folder}/c.sqlite3"),
+            generate_fn=scripted,
+        )
+    agent_report.update(
+        recovery=dict(
+            set_id=agent_set.set_id,
+            set_version=agent_set.set_version,
+            set_sha256=agent_digest,
+            frozen_on=agent_set.frozen_on,
+            evidence_label=agent_set.evidence_label,
+            fixtures=[f.model_dump() for f in agent_set.fixtures],
+            system_sha256="7" * 64,
+            checkpoints="SQLite",
+            judge=None,
+            reasoning_stored=False,
+        ),
+        run_config=dict(models=[]),
+    )
+    agent_sent = []
+    p.route("**/studio/agent-recovery", lambda r: r.fulfill(json=agent_catalogue(agent_set, agent_digest)))
+
+    def live_agent(route):
+        agent_sent.append(route.request.post_data_json)
+        route.fulfill(
+            content_type="application/x-ndjson", body=json.dumps(dict(event="complete", report=agent_report)) + "\n"
+        )
+
+    p.route("**/studio/live/agent-recovery", live_agent)
+    p.get_by_role("button", name="Benchmark").click()
+    p.get_by_label("Evaluation set").select_option("agent_recovery")
+    expect(p.get_by_label("Interruption fixtures")).to_contain_text("24 interrupted tasks")
+    assert p.get_by_role("button", name="Hosted").is_disabled() and p.get_by_label("Task category").count() == 0
+    p.get_by_role("button", name="Resume tasks").click()
+    expect(p.get_by_role("region", name="Recovery summary")).to_contain_text("recovered 24 of 24")
+    assert agent_sent[0] == dict(models=["qwen3:4b", "gemma4:e4b"], hosted_judge=False)
+    task = p.get_by_role("region", name="Task detail")
+    expect(task).to_contain_text("First failure at step 1: Repeated a completed action")
+    expect(task.get_by_label("Steps")).to_contain_text("ran again")
+    p.get_by_role("button", name="Qwen3 4B, Refund with an unconfirmed result: Recovered").click()
+    expect(task).to_contain_text("Refund with an unconfirmed result · Qwen3 4B")
+    expect(task.get_by_label("Checkpoint")).to_contain_text("in flight, outcome unknown")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.set_viewport_size({"width": 390, "height": 844})
+    expect(p.get_by_label("Recovery results by task").first).to_be_visible()
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.set_viewport_size({"width": 1280, "height": 900})
     # History stays readable when runs arrive out of date order (two runs on one day, not adjacent).
     p.unroute("**/studio/history")
     p.route(

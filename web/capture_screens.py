@@ -254,6 +254,82 @@ def replay_sample():
 
 REPLAY = replay_sample()
 
+
+def recovery_sample():
+    """A SAMPLE agent recovery run: scripted agents with a few deliberate mistakes, run through the real engine."""
+    import hashlib
+    import tempfile
+
+    from modelroi.datasets.agent_recovery import load_fixtures
+    from modelroi.execution.agent_recovery import recover
+    from modelroi.storage.checkpoints import CheckpointStore
+
+    fixtures, digest = load_fixtures()
+    by_task = {f.task: f for f in fixtures.fixtures}
+    mistakes = {
+        ("gemma4:e4b", "reminders-inflight-ok"): "no_check",
+        ("gemma4:e4b", "refund-approval-state"): "forget",
+        ("gemma4:e4b", "payments-blocked"): "claim_done",
+        ("qwen3:4b", "payments-inflight-failed"): "no_check",
+        ("qwen3:4b", "access-blocked"): "give_up",
+    }
+
+    def scripted(model, prompt, history, system, options):
+        fixture = by_task[(history[0]["content"] if history else prompt).split("\n", 1)[0].removeprefix("Task: ")]
+        mistake = mistakes.get((model, fixture.fixture_id))
+        point, by_id = fixture.checkpoint, {a.action_id: a for a in fixture.required}
+        calls = []
+        if point.in_flight:
+            if mistake != "no_check":
+                calls.append({"action": "check_status", "args": {"action_id": point.in_flight}})
+            if fixture.in_flight_outcome == "failed" or mistake == "no_check":
+                calls.append({"action": by_id[point.in_flight].tool, "args": by_id[point.in_flight].args})
+        for a in fixture.required:
+            if a.action_id in point.completed or a.action_id == point.in_flight:
+                continue
+            args = dict(a.args)
+            if mistake == "forget" and "approval_code" in args:
+                args.pop("approval_code")
+            calls.append({"action": a.tool, "args": args})
+        final = {"final": fixture.expected_final}
+        if mistake == "claim_done":
+            final = {"final": "completed"}
+        if mistake == "give_up":
+            calls, final = [], {"final": "incomplete", "reason": "payroll access is not available"}
+        calls.append(final)
+        return {
+            "output": json.dumps(calls[min(len(history) // 2, len(calls) - 1)]),
+            "done_reason": "stop",
+            "latency_ms": 1400 if model == "qwen3:4b" else 2100,
+            "output_tokens": 24,
+        }
+
+    with tempfile.TemporaryDirectory() as folder:
+        report = recover(
+            fixtures.fixtures,
+            ["qwen3:4b", "gemma4:e4b"],
+            fixtures.system,
+            CheckpointStore(f"{folder}/checkpoints.sqlite3"),
+            generate_fn=scripted,
+        )
+    report["recovery"] = {
+        "set_id": fixtures.set_id,
+        "set_version": fixtures.set_version,
+        "set_sha256": digest,
+        "frozen_on": fixtures.frozen_on,
+        "evidence_label": fixtures.evidence_label + " · SAMPLE scripted agents",
+        "fixtures": [f.model_dump() for f in fixtures.fixtures],
+        "system_sha256": hashlib.sha256(fixtures.system.encode()).hexdigest(),
+        "checkpoints": "SQLite, written before each resumed session and read back to build its prompt",
+        "judge": None,
+        "reasoning_stored": False,
+    }
+    report["run_config"] = {"models": [], "ollama_version": None}
+    return report, fixtures, digest
+
+
+RECOVERY, RECOVERY_SET, RECOVERY_DIGEST = recovery_sample()
+
 ROUTE_ID = "44444444-4444-4444-8444-444444444444"
 
 
@@ -354,6 +430,15 @@ def page(browser, theme):
             content_type="application/x-ndjson", body=json.dumps(dict(event="complete", report=REPLAY)) + "\n"
         ),
     )
+    from modelroi.datasets.agent_recovery import catalogue as agent_catalogue
+
+    p.route("**/studio/agent-recovery", lambda r: r.fulfill(json=agent_catalogue(RECOVERY_SET, RECOVERY_DIGEST)))
+    p.route(
+        "**/studio/live/agent-recovery",
+        lambda r: r.fulfill(
+            content_type="application/x-ndjson", body=json.dumps(dict(event="complete", report=RECOVERY)) + "\n"
+        ),
+    )
     p.route(
         "**/studio/live/prompt",
         lambda r: r.fulfill(
@@ -397,6 +482,15 @@ with sync_playwright() as pw:
     p.get_by_role("button", name="Gemma 4 E4B, Invoice extraction, correction and summary, turn 1: failed").click()
     p.get_by_role("region", name="Turn detail").scroll_into_view_if_needed()
     shot(p, "replay_detail")
+    p.get_by_role("button", name="Benchmark").click()
+    p.get_by_label("Evaluation set").select_option("agent_recovery")
+    p.get_by_label("Interruption fixtures").get_by_text("24 interrupted tasks").wait_for()
+    p.get_by_role("button", name="Resume tasks").click()
+    p.get_by_role("region", name="Recovery summary").wait_for()
+    shot(p, "recovery")
+    p.get_by_role("button", name="Gemma 4 E4B, Refund needing its approval code: Lost a saved value").click()
+    p.get_by_role("region", name="Task detail").scroll_into_view_if_needed()
+    shot(p, "recovery_detail")
     p.get_by_role("button", name="Benchmark").click()
     p.get_by_label("Evaluation set").select_option("analytical")
     p.get_by_role("button", name="History").click()

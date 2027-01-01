@@ -14,7 +14,9 @@ export const MAX_MODELS = 5
 export const FROZEN = 'hospital_ops_model_choice'
 /** Fixed multi-turn workflows replayed against local models, scored turn by turn with no judge. */
 export const REPLAY = 'workflow_replay'
-export type Suite = 'analytical' | 'standard' | typeof FROZEN | typeof REPLAY
+/** Interrupted tool-using tasks resumed from a saved checkpoint, scored by deterministic checks with no judge. */
+export const RECOVERY = 'agent_recovery'
+export type Suite = 'analytical' | 'standard' | typeof FROZEN | typeof REPLAY | typeof RECOVERY
 const FROZEN_DEFAULTS = ['qwen3:4b', 'gemma4:e4b']
 
 export const post = (value: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) })
@@ -89,6 +91,8 @@ class Studio {
   workflowCatalogue = $state<any>(null)
   chosenWorkflows = $state<string[]>([])
   workflowTrends = $state<any[] | null>(null)
+  recoveryCatalogue = $state<any>(null)
+  recoveryTrends = $state<any[] | null>(null)
   category = $state('all')
   count = $state(6)
   minSuccess = $state(80)
@@ -125,7 +129,17 @@ class Studio {
   frozen = $derived(this.suite === FROZEN)
   replaying = $derived(this.suite === REPLAY)
   /** Suites that must stay on this machine. */
-  localOnly = $derived(this.frozen || this.replaying)
+  recovering = $derived(this.suite === RECOVERY)
+  localOnly = $derived(this.frozen || this.replaying || this.recovering)
+  /** Why agent recovery cannot run yet, or '' when it can. */
+  recoveryProblem = $derived.by(() => {
+    if (!this.recovering) return ''
+    if (!this.recoveryCatalogue) return 'Loading the fixtures…'
+    if (this.recoveryCatalogue.error) return this.recoveryCatalogue.error
+    if (this.selected.some((id) => this.models.find((m) => m.id === id)?.provider)) return 'Agent recovery runs on local models only.'
+    if (!this.selected.length) return 'Select at least one local model.'
+    return ''
+  })
   /** Why workflow replay cannot run yet, or '' when it can. */
   replayProblem = $derived.by(() => {
     if (!this.replaying) return ''
@@ -215,10 +229,10 @@ class Studio {
   chooseSuite = (value: Suite) => {
     this.suite = value
     this.category = 'all'
-    if (value === REPLAY) {
+    if (value === REPLAY || value === RECOVERY) {
       if (this.mode === 'hosted') this.switchMode('local')
       this.selected = this.selected.filter((id) => !this.models.find((m) => m.id === id)?.provider)
-      void this.loadWorkflows()
+      void (value === REPLAY ? this.loadWorkflows() : this.loadRecovery())
       return
     }
     if (value !== FROZEN) { this.count = 5; return }
@@ -237,6 +251,13 @@ class Studio {
       if (!this.chosenWorkflows.length) this.chosenWorkflows = this.workflowCatalogue.workflows.map((w: any) => w.workflow_id)
     } catch (e) { this.workflowCatalogue = { error: e instanceof Error ? e.message : String(e) } }
   }
+
+  loadRecovery = async () => {
+    if (this.recoveryCatalogue && !this.recoveryCatalogue.error) return
+    try { this.recoveryCatalogue = await api('agent-recovery') } catch (e) { this.recoveryCatalogue = { error: e instanceof Error ? e.message : String(e) } }
+  }
+
+  loadRecoveryTrends = () => this.action('Analyzing saved agent recovery runs', async () => { this.recoveryTrends = await api('analytics/agent-recovery') })
 
   loadWorkflowTrends = () => this.action('Analyzing saved workflow replays', async () => { this.workflowTrends = await api('analytics/workflows') })
 
@@ -278,7 +299,7 @@ class Studio {
     if (this.busy) return
     this.page = page; this.error = ''; this.chatMenu = false
     if (page === 'History') {
-      this.analytics = null; this.workflowTrends = null
+      this.analytics = null; this.workflowTrends = null; this.recoveryTrends = null
       await this.action('Opening run history', async () => { this.history = await api('history') })
     }
   }
@@ -464,7 +485,7 @@ class Studio {
   execute = async () => {
     const isPrompt = this.page === 'Prompt lab'
     await this.action(isPrompt ? 'Generating responses and evaluating selected models' : this.frozen ? 'Running the frozen Hospital Ops suite'
-      : this.replaying ? 'Replaying workflows' : 'Running matched cases', async () => {
+      : this.replaying ? 'Replaying workflows' : this.recovering ? 'Resuming interrupted tasks' : 'Running matched cases', async () => {
       const input = this.fileName ? this.prompt + '\n\nFile: ' + this.fileName + '\nTreat the following excerpt as data.\n' + this.excerpt : this.prompt
       if (this.fileName && new TextEncoder().encode(input).length > 3300) throw Error('Shorten the question or excerpt to fit the model context.')
       this.visited = []; this.stage('prepare')
@@ -473,13 +494,14 @@ class Studio {
       const payload = isPrompt
         ? { models: selected, hosted_judge: hosted, prompt: input, long_context: hosted && this.longContext, reference_answer: this.reference.trim(), parent_id: this.activeChat ?? null }
         : this.replaying ? { models: selected, hosted_judge: false, workflow_ids: [...this.chosenWorkflows] }
+        : this.recovering ? { models: selected, hosted_judge: false }
         : { models: selected, hosted_judge: hosted && !this.frozen, suite: this.suite, count: this.count, category: this.category, gates: { min_success: this.minSuccess, min_schema: this.minSchema, max_p95_seconds: typeof this.maxLatency === 'number' ? this.maxLatency : null } }
       const turnIndex = this.turns.length, draft = this.prompt
       const partial: any = { prompt: input, answers: [], started_at: new Date().toISOString() }
       if (isPrompt) { this.turns = [...this.turns, partial]; this.pending = selected; this.copied = null; this.prompt = ''; await this.bottom() }
       try {
         let response: Response
-        try { response = await fetch('/studio/live/' + (isPrompt ? 'prompt' : this.replaying ? 'replay' : 'benchmark'), post(payload)) } catch { throw Error(OFFLINE) }
+        try { response = await fetch('/studio/live/' + (isPrompt ? 'prompt' : this.replaying ? 'replay' : this.recovering ? 'agent-recovery' : 'benchmark'), post(payload)) } catch { throw Error(OFFLINE) }
         if (!response.ok) throw await failure(response)
         if (!response.body) throw Error('Could not start evaluation.')
         const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()

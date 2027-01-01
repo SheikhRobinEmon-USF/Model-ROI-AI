@@ -125,7 +125,10 @@ cancels the pull.
 | `src/modelroi/datasets/workflows.py` | Versioned multi-turn workflow fixtures and their validation |
 | `src/modelroi/graders/turn_checks.py` | Deterministic per-turn checks for workflow replay |
 | `src/modelroi/execution/replay.py` | Sequential replay: bounded per-model state, first failure, paired outcomes |
+| `src/modelroi/datasets/agent_recovery.py` | Interruption fixtures and their consistency rules |
+| `src/modelroi/execution/agent_recovery.py` | Resume from checkpoint, simulated tools, recovery checks and KPIs |
+| `src/modelroi/storage/checkpoints.py` | SQLite checkpoints and per-step action log for agent recovery |
 | `src/modelroi/datasets/hospital_ops.py` | Frozen Hospital Ops suite: build from snapshot, integrity checks, prompt and schema |
 | `src/modelroi/datasets/holdout.py` | Release holdout gate rules |
-| `src/modelroi/execution/environment.py` | Machine and Ollama version recorded with frozen-suite and replay runs |
+| `src/modelroi/execution/environment.py` | Machine and Ollama version recorded with frozen-suite, replay and recovery runs |
 | `scripts/export_hospital_ops_snapshot.py` | Adapter run in Hospital Ops' environment to export pinned engine outputs |
